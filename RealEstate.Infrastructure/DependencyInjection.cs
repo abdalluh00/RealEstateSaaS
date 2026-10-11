@@ -84,6 +84,7 @@ namespace RealEstate.Infrastructure
             services.AddHttpContextAccessor();
           //  services.AddScoped<ICurrentUser, CurrentUserService>();
             services.AddScoped<ITenantService, TenantService>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
             // ── Settings ──────────────────────────────────
             services.Configure<JwtSettings>(

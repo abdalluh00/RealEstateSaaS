@@ -30,7 +30,7 @@ namespace RealEstate.Application.Features.Properties.Offices.Commands.UpdateOffi
                 .FirstOrDefaultAsync(x => x.Id == request.Id
                                        && x.CompanyId == request.CompanyId, ct);
 
-            office.PropertyCode = request.PropertyCode.Trim();
+            office!.PropertyCode = request.PropertyCode.Trim();
             office.ParentPropertyId = request.ParentPropertyId;
 
             office.Title = request.Title.Trim();

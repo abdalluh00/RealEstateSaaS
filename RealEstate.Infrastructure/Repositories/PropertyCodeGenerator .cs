@@ -14,7 +14,7 @@ namespace RealEstate.Infrastructure.Repositories
         public PropertyCodeGenerator(AppDbContext context) => _context = context;
 
         public async Task<string> GenerateAsync(
-            Guid companyId,string shortCode = "PROP",
+            Guid companyId,string? shortCode = "PROP",
             CancellationToken ct = default)
         {
             var year = DateTime.UtcNow.Year;

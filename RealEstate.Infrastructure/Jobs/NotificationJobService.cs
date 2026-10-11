@@ -27,8 +27,14 @@ namespace RealEstate.Infrastructure.Jobs
             _logger = logger;
         }
 
+
+
         public void ScheduleJobs()
         {
+            RecurringJob.AddOrUpdate(
+                 "cleanup-expired-tokens",
+                () => CleanupExpiredTokensAsync(),
+                  "0 2 * * *"); // 2am daily
             RecurringJob.AddOrUpdate(
                 "payment-reminders",
                 () => SendPaymentRemindersAsync(),
@@ -50,6 +56,25 @@ namespace RealEstate.Infrastructure.Jobs
                 "0 1 * * *");
 
             _logger.LogInformation("Background jobs scheduled successfully");
+        }
+
+        public async Task CleanupExpiredTokensAsync()
+        {
+            var cutoff = DateTime.UtcNow.AddDays(-7);
+            // Keep revoked tokens for 7 days for audit purposes
+            // then delete
+
+            var expiredTokens = await _context.RefreshTokens
+                .Where(t => t.ExpiresAt < cutoff ||
+                           (t.IsRevoked && t.RevokedAt < cutoff))
+                .ToListAsync();
+
+            _context.RefreshTokens.RemoveRange(expiredTokens);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Cleaned up {Count} expired refresh tokens",
+                expiredTokens.Count);
         }
 
         // 1 — تذكير الدفعات قبل 3 أيام
@@ -137,5 +162,7 @@ namespace RealEstate.Infrastructure.Jobs
             var count = await _payments.MarkOverdueAsync();
             _logger.LogInformation("Marked {Count} payments as Overdue", count);
         }
+
+
     }
 }

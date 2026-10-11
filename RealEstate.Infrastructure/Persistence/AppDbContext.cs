@@ -10,6 +10,7 @@ namespace RealEstate.Infrastructure.Persistence
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         // ── Company & Users ───────────────────────────────
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
         public DbSet<Company> Companies => Set<Company>();
         public DbSet<User> Users => Set<User>();
 

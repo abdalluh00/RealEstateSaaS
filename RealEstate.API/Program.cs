@@ -7,8 +7,11 @@ using Microsoft.OpenApi;
 using RealEstate.API.Authorization;
 using RealEstate.API.Extensions;
 using RealEstate.API.HealthChecks;
+using RealEstate.API.Helpers;
 using RealEstate.API.Middleware;
+using RealEstate.API.Services;
 using RealEstate.Application;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Infrastructure;
 using RealEstate.Infrastructure.Persistence;
@@ -32,7 +35,11 @@ try
     var builder = WebApplication.CreateBuilder(args);
 
     builder.Services.AddHealthChecks(builder.Configuration);
+    // API layer owns this registration
+    builder.Services.AddScoped<ITokenService, CookieTokenService>();
+    builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
 
+    
     // ── Serilog ───────────────────────────────────────────
     builder.Host.UseSerilog((context, services, config) =>
         config
@@ -115,12 +122,22 @@ try
             ValidIssuer = jwtSettings["Issuer"],
             ValidAudience = jwtSettings["Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtSettings["Key"]!))
+                Encoding.UTF8.GetBytes(jwtSettings["Key"]!)),
+            ClockSkew = TimeSpan.Zero
+            // No grace period — 15 min means exactly 15 min
         };
 
-        // ── Log auth failures ─────────────────────────────
         options.Events = new JwtBearerEvents
         {
+            // ── Read token from cookie ────────────────────
+            OnMessageReceived = context =>
+            {
+                var token = CookieHelper.GetAccessToken(context.Request);
+                if (!string.IsNullOrEmpty(token))
+                    context.Token = token;
+                return Task.CompletedTask;
+            },
+
             OnAuthenticationFailed = context =>
             {
                 Log.Warning(
@@ -128,6 +145,7 @@ try
                     context.Exception.Message);
                 return Task.CompletedTask;
             },
+
             OnForbidden = context =>
             {
                 Log.Warning(

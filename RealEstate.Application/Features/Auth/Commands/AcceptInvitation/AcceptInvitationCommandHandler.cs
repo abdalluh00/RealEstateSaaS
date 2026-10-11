@@ -55,17 +55,16 @@ namespace RealEstate.Application.Features.Auth.Commands.AcceptInvitation
 
             await _uow.SaveChangesAsync(ct);
 
-            var token = _jwt.GenerateToken(user);
+            var token = _jwt.GenerateAccessToken(user);
 
             return ApiResponse<LoginResponseDto>.Ok(new LoginResponseDto
             {
-                Token = token,
+               
                 UserId = user.Id,
                 FullName = user.FullName,
                 Email = user.Email,
                 Role = user.Role.ToString(),
                 CompanyId = user.CompanyId,
-                ExpiresAt = DateTime.UtcNow.AddDays(_jwtSettings.ExpiryDays)
             });
         }
     }
