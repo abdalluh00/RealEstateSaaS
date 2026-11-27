@@ -197,11 +197,13 @@ namespace RealEstate.Infrastructure.Repositories
 
         // ── Dashboard ─────────────────────────────────────
         public async Task<PropertyDashboardDto> GetDashboardStatsAsync(
-            Guid companyId,
-            int featuredLimit,
-            CancellationToken ct = default)
+      Guid companyId,
+      int featuredLimit,
+      CancellationToken ct = default)
         {
-            var statsTask = _dbSet
+            // 1. Get dashboard statistics
+            var stats = await _dbSet
+                .AsNoTracking()
                 .Where(x => x.CompanyId == companyId)
                 .GroupBy(_ => 1)
                 .Select(g => new
@@ -216,7 +218,8 @@ namespace RealEstate.Infrastructure.Repositories
                 })
                 .FirstOrDefaultAsync(ct);
 
-            var featuredTask = _dbSet
+            // 2. Get featured properties
+            var featured = await _dbSet
                 .AsNoTracking()
                 .Where(x => x.CompanyId == companyId
                          && x.IsFeatured
@@ -226,11 +229,7 @@ namespace RealEstate.Infrastructure.Repositories
                 .Select(ToListDto)
                 .ToListAsync(ct);
 
-            await Task.WhenAll(statsTask, featuredTask);
-
-            var stats = await statsTask;
-            var featured = await featuredTask;
-
+            // 3. Return dashboard DTO
             return new PropertyDashboardDto
             {
                 TotalProperties = stats?.TotalProperties ?? 0,

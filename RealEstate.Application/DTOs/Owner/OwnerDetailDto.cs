@@ -19,6 +19,7 @@ namespace RealEstate.Application.DTOs.Owner
         public int PropertyCount { get; init; }
         public DateTime CreatedAt { get; init; }
         public DateTime? UpdatedAt { get; init; }
+        public string OwnerTypeKey { get; init; } = string.Empty;
 
         // ── Sensitive — Admin only ─────────────────────
         public string? NationalId { get; init; }

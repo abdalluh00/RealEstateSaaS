@@ -70,7 +70,7 @@ namespace RealEstate.Application.Features.Properties.Apartments.Commands.CreateA
                 Longitude = cmd.Longitude,
                 ParkingSpots = cmd.ParkingSpots,
                 AgeInYears = cmd.AgeInYears,
-                FacingDirection =(FacingDirection) cmd.FacingDirection!,
+                FacingDirection = cmd.FacingDirection,
                 RegaLicenseNumber = cmd.RegaLicenseNumber,
                 DeedNumber = cmd.DeedNumber,
                 MunicipalityNumber = cmd.MunicipalityNumber,

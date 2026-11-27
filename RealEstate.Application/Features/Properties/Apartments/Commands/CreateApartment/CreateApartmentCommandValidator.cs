@@ -35,6 +35,9 @@ namespace RealEstate.Application.Features.Properties.Apartments.Commands.CreateA
             RuleFor(x => x.UnitNumber)
                 .NotEmpty().WithMessage("رقم الوحدة مطلوب عند وجود عقار أب")
                 .When(x => x.ParentPropertyId.HasValue);
+            RuleFor(x => x.FacingDirection)
+                .NotNull()
+                .WithMessage("اتجاه العقار مطلوب");
         }
     }
 }

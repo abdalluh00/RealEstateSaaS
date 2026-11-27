@@ -27,7 +27,7 @@ namespace RealEstate.Application.Features.Properties.Apartments.Commands.CreateA
         public double? Longitude { get; init; }
         public int? ParkingSpots { get; init; }
         public int? AgeInYears { get; init; }
-        public FacingDirection? FacingDirection { get; init; }
+        public FacingDirection FacingDirection { get; init; }
         public string? RegaLicenseNumber { get; init; }
         public string? DeedNumber { get; init; }
         public string? MunicipalityNumber { get; init; }

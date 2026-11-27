@@ -39,7 +39,7 @@ namespace RealEstate.Infrastructure.Repositories.Properties
                 Bathrooms = a.Bathrooms,
                 FloorNumber = a.FloorNumber,
                 HasElevator = a.HasElevator,
-                FurnishedStatus = a.FurnishedStatus.ToString(),
+                FurnishedStatus = a.FurnishedStatus.ToArabicString(),
             };
 
         // ── Paged List ────────────────────────────────────
@@ -116,7 +116,7 @@ namespace RealEstate.Infrastructure.Repositories.Properties
                     Longitude = a.Longitude,
                     ParkingSpots = a.ParkingSpots,
                     AgeInYears = a.AgeInYears,
-                    FacingDirection = a.FacingDirection.ToString(),
+                    FacingDirection = a.FacingDirection.ToArabicString(),
                     RegaLicenseNumber = a.RegaLicenseNumber,
                     DeedNumber = a.DeedNumber,
                     MunicipalityNumber = a.MunicipalityNumber,
@@ -145,7 +145,9 @@ namespace RealEstate.Infrastructure.Repositories.Properties
                     HasCentralAC = a.HasCentralAC,
                     HasBalcony = a.HasBalcony,
                     HasStorage = a.HasStorage,
-                    FurnishedStatus = a.FurnishedStatus.ToString(),
+                    FurnishedStatus = a.FurnishedStatus.HasValue
+                                ? a.FurnishedStatus.Value.ToArabicString()
+                              : null,
 
                     // ── Media (ordered, no extra roundtrip) ──
                     Media = a.Media

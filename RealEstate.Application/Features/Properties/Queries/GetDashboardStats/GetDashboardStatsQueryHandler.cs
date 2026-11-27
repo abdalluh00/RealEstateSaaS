@@ -1,18 +1,14 @@
-﻿using MediatR;
-using RealEstate.Application.Common.Extensions;
+﻿
+using MediatR;
 using RealEstate.Application.DTOs.Properties;
 using RealEstate.Application.DTOs.Properties.Base;
 using RealEstate.Application.Interfaces.Properties;
-using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace RealEstate.Application.Features.Properties.Queries.GetDashboardStats
 {
     public sealed class GetDashboardStatsQueryHandler
-         : IRequestHandler<GetDashboardStatsQuery, ApiResponse<PropertyDashboardDto>>
+        : IRequestHandler<GetDashboardStatsQuery, ApiResponse<PropertyDashboardDto>>
     {
         private readonly IPropertyRepository _propertyRepo;
 
@@ -23,14 +19,16 @@ namespace RealEstate.Application.Features.Properties.Queries.GetDashboardStats
             GetDashboardStatsQuery query,
             CancellationToken ct)
         {
-            // Two parallel DB calls — no dependency between them
-            var statsTask = _propertyRepo.GetDashboardStatsAsync(query.CompanyId, query.FeaturedLimit, ct);
-            var featuredTask = _propertyRepo.GetFeaturedAsync(query.CompanyId, query.FeaturedLimit, ct);
+            // Execute database operations sequentially
+            var stats = await _propertyRepo.GetDashboardStatsAsync(
+                query.CompanyId,
+                query.FeaturedLimit,
+                ct);
 
-            await Task.WhenAll(statsTask, featuredTask);
-
-            var stats = await statsTask;
-            var featured = await featuredTask;
+            var featured = await _propertyRepo.GetFeaturedAsync(
+                query.CompanyId,
+                query.FeaturedLimit,
+                ct);
 
             var dto = new PropertyDashboardDto
             {
@@ -41,6 +39,7 @@ namespace RealEstate.Application.Features.Properties.Queries.GetDashboardStats
                 Reserved = stats.Reserved,
                 Featured = stats.Featured,
                 Published = stats.Published,
+
                 TopFeatured = featured
                     .Select(x => new PropertyListDto
                     {
@@ -54,7 +53,6 @@ namespace RealEstate.Application.Features.Properties.Queries.GetDashboardStats
                         City = x.City,
                         District = x.District,
                         IsFeatured = x.IsFeatured,
-                        //IsPublished = x.IsPublished,
                         CreatedAt = x.CreatedAt
                     })
                     .ToList()

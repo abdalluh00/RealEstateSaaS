@@ -15,5 +15,6 @@ namespace RealEstate.Application.DTOs.Owner
         public bool IsActive { get; init; }
         public int PropertyCount { get; init; }
         public DateTime CreatedAt { get; init; }
+        public string OwnerTypeKey { get; init; } = string.Empty;
     }
 }

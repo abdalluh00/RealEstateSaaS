@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Owner;
 using RealEstate.Application.Interfaces;
 using RealEstate.Shared.Common;
@@ -10,10 +11,12 @@ namespace RealEstate.Application.Features.Owners.Queries.GetOwnerDetail
         : IRequestHandler<GetOwnerDetailQuery, ApiResponse<OwnerDetailDto>>
     {
         private readonly IOwnerRepository _owners;
-
-        public GetOwnerDetailQueryHandler(IOwnerRepository owners)
-            => _owners = owners;
-
+        private readonly ITenantService _tenant;
+        public GetOwnerDetailQueryHandler(IOwnerRepository owners, ITenantService tenant)
+        {
+            _owners = owners;
+            _tenant = tenant;
+        }
         public async Task<ApiResponse<OwnerDetailDto>> Handle(
             GetOwnerDetailQuery query,
             CancellationToken ct)
@@ -23,6 +26,10 @@ namespace RealEstate.Application.Features.Owners.Queries.GetOwnerDetail
 
             if (owner is null)
                 throw new NotFoundException("المالك", query.Id);
+
+            // IsOwner here means the Owner *role* (company owner), not a property owner
+            if (!_tenant.IsOwner && !_tenant.IsAdmin)
+                owner = owner with { NationalId = null, IBAN = null };
 
             return ApiResponse<OwnerDetailDto>.Ok(owner, "تم استرجاع بيانات المالك بنجاح");
         }

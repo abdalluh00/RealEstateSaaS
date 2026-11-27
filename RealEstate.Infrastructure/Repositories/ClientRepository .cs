@@ -24,6 +24,8 @@ namespace RealEstate.Infrastructure.Repositories
                 Email = c.Email,
                 LeadStatus = c.LeadStatus.ToArabicString(),
                 Source = c.Source.ToArabicString(),
+                LeadStatusKey = c.LeadStatus.ToString(),
+                SourceKey = c.Source.ToString(),
                 AssignedAgentName = c.AssignedAgent != null
                     ? c.AssignedAgent.FullName
                     : null,
@@ -97,6 +99,8 @@ namespace RealEstate.Infrastructure.Repositories
                     Nationality = c.Nationality,
                     LeadStatus = c.LeadStatus.ToArabicString(),
                     Source = c.Source.ToArabicString(),
+                    LeadStatusKey = c.LeadStatus.ToString(),
+                    SourceKey = c.Source.ToString(),
                     IsActive = c.IsActive,
                     Notes = c.Notes,
                     AssignedAgentId = c.AssignedAgentId,

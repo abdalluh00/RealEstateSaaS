@@ -46,7 +46,7 @@ namespace RealEstate.Application.Features.Properties.Apartments.Commands.UpdateA
             apartment.Longitude = cmd.Longitude;
             apartment.ParkingSpots = cmd.ParkingSpots;
             apartment.AgeInYears = cmd.AgeInYears;
-            apartment.FacingDirection =(FacingDirection) cmd.FacingDirection!;
+            apartment.FacingDirection = cmd.FacingDirection;
             apartment.RegaLicenseNumber = cmd.RegaLicenseNumber;
             apartment.DeedNumber = cmd.DeedNumber;
             apartment.MunicipalityNumber = cmd.MunicipalityNumber;
