@@ -176,10 +176,11 @@ try
     {
         options.AddPolicy("AllowFrontend", policy =>
             policy
-                .WithOrigins(
-                    "http://localhost:5173",
-                    "http://localhost:5174",
-                    "http://localhost:5175")
+               .WithOrigins(
+                        "http://localhost:3000",
+                        "http://localhost:5173",
+                        "http://localhost:5174",
+                        "http://localhost:5175")
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials());
@@ -247,7 +248,7 @@ try
             return Serilog.Events.LogEventLevel.Information;
         };
     });
-
+    app.UseRouting();
     app.UseCors("AllowFrontend");
     app.UseRateLimiter();
     if (app.Environment.IsDevelopment())
