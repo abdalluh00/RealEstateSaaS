@@ -34,5 +34,6 @@ namespace RealEstate.Domain.Entities
         public Guid ContractId { get; set; }        // FK only
         public Guid CompanyId { get; set; }         // tenant isolation
         public Contract Contract { get; set; } = null!;
+        public Guid? PaymentId { get; set; }   // the installment this cheque pays; null = not tied to one
     }
 }

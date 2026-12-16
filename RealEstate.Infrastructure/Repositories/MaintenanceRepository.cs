@@ -26,6 +26,7 @@ namespace RealEstate.Infrastructure.Repositories
             Guid? assignedToId = null,
             DateTime? dateFrom = null,
             DateTime? dateTo = null,
+            Guid? clientsOfAgent = null,
             CancellationToken ct = default)
         {
             var query = _dbSet
@@ -61,11 +62,16 @@ namespace RealEstate.Infrastructure.Repositories
             // ── Project with joins via subqueries ─────────
             // No navigation properties on entity — use _context directly
             var items = await query
-                .OrderByDescending(m => m.Priority)
-                .ThenByDescending(m => m.CreatedAt)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(m => new MaintenanceListDto
+     .OrderBy(m => m.Status == MaintenanceStatus.Done
+                || m.Status == MaintenanceStatus.Cancelled ? 1 : 0)
+     .ThenByDescending(m =>
+           m.Priority == MaintenancePriority.Urgent ? 4
+         : m.Priority == MaintenancePriority.High ? 3
+         : m.Priority == MaintenancePriority.Medium ? 2 : 1)
+     .ThenByDescending(m => m.CreatedAt)
+     .Skip((page - 1) * pageSize)
+     .Take(pageSize)
+                 .Select(m => new MaintenanceListDto
                 {
                     Id = m.Id,
                     RequestNumber = m.RequestNumber,
@@ -73,6 +79,9 @@ namespace RealEstate.Infrastructure.Repositories
                     Category = m.Category.ToArabicString(),
                     Priority = m.Priority.ToArabicString(),
                     Status = m.Status.ToArabicString(),
+                    CategoryKey = m.Category.ToString(),
+                    PriorityKey = m.Priority.ToString(),
+                    StatusKey = m.Status.ToString(),
                     PropertyId = m.PropertyId,
                     PropertyTitle = m.PropertyId.HasValue
                         ? _context.Properties
@@ -80,9 +89,10 @@ namespace RealEstate.Infrastructure.Repositories
                             .Select(p => p.Title)
                             .FirstOrDefault()
                         : null,
-                    ClientName = m.ClientId.HasValue
+                     ClientName = m.ClientId.HasValue
                         ? _context.Clients
-                            .Where(c => c.Id == m.ClientId.Value)
+                            .Where(c => c.Id == m.ClientId.Value
+                               && (clientsOfAgent == null || c.AssignedAgentId == clientsOfAgent))
                             .Select(c => c.FullName)
                             .FirstOrDefault()
                         : null,
@@ -92,6 +102,7 @@ namespace RealEstate.Infrastructure.Repositories
                             .Select(u => u.FullName)
                             .FirstOrDefault()
                         : null,
+
                     CreatedAt = m.CreatedAt
                 })
                 .ToListAsync(ct);
@@ -103,6 +114,7 @@ namespace RealEstate.Infrastructure.Repositories
         public async Task<MaintenanceDetailDto?> GetDetailByIdAsync(
             Guid id,
             Guid companyId,
+            Guid? clientsOfAgent = null,
             CancellationToken ct = default) =>
             await _dbSet
                 .AsNoTracking()
@@ -116,6 +128,9 @@ namespace RealEstate.Infrastructure.Repositories
                     Category = m.Category.ToArabicString(),
                     Priority = m.Priority.ToArabicString(),
                     Status = m.Status.ToArabicString(),
+                    CategoryKey = m.Category.ToString(),
+                    PriorityKey = m.Priority.ToString(),
+                    StatusKey = m.Status.ToString(),
                     Cost = m.Cost,
                     ResolutionNotes = m.ResolutionNotes,
                     ResolvedAt = m.ResolvedAt,
@@ -134,16 +149,20 @@ namespace RealEstate.Infrastructure.Repositories
                             .Select(p => p.PropertyCode)
                             .FirstOrDefault()
                         : null,
-                    ClientId = m.ClientId,
+                    ClientId = m.ClientId.HasValue && _context.Clients.Any(c => c.Id == m.ClientId.Value
+                                                   && (clientsOfAgent == null || c.AssignedAgentId == clientsOfAgent))
+                        ? m.ClientId : null,
                     ClientName = m.ClientId.HasValue
                         ? _context.Clients
-                            .Where(c => c.Id == m.ClientId.Value)
+                             .Where(c => c.Id == m.ClientId.Value &&
+                             (clientsOfAgent == null || c.AssignedAgentId == clientsOfAgent))
                             .Select(c => c.FullName)
                             .FirstOrDefault()
-                        : null,
+                       : null,
                     ClientPhone = m.ClientId.HasValue
                         ? _context.Clients
-                            .Where(c => c.Id == m.ClientId.Value)
+                     .Where(c => c.Id == m.ClientId.Value &&
+                    (clientsOfAgent == null || c.AssignedAgentId == clientsOfAgent))
                             .Select(c => c.Phone)
                             .FirstOrDefault()
                         : null,
@@ -162,6 +181,7 @@ namespace RealEstate.Infrastructure.Repositories
                         : null,
                     Media = _context.MaintenanceMedias
                         .Where(mm => mm.MaintenanceRequestId == m.Id)
+                        .OrderBy(mm => mm.CreatedAt)
                         .Select(mm => new MaintenanceMediaDto
                         {
                             Id = mm.Id,

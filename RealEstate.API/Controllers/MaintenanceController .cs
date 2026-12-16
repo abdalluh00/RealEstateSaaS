@@ -21,7 +21,7 @@ namespace RealEstate.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/maintenance")]
-    [Authorize(Policy = Policies.AgentAndUp)]
+    [Authorize(Policy = Policies.StaffOnly)]
     [EnableRateLimiting(RateLimitPolicies.General)]
     public class MaintenanceController : ControllerBase
     {
@@ -149,10 +149,11 @@ namespace RealEstate.API.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]
         public async Task<IActionResult> UploadMedia(
-            Guid id,
-            [FromForm] UploadMaintenanceMediaCommand cmd,
-            CancellationToken ct = default)
+    Guid id, [FromForm] UploadMaintenanceMediaCommand cmd, CancellationToken ct = default)
         {
+            if (cmd.MaintenanceRequestId != id)
+                return BadRequest(ApiResponse<object>.Fail("معرف الطلب غير متطابق"));
+
             var result = await _mediator.Send(cmd, ct);
             return result.Success ? Ok(result) : BadRequest(result);
         }

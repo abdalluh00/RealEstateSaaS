@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Contracts.Commands.MarkCommissionPaid
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class MarkCommissionPaidCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

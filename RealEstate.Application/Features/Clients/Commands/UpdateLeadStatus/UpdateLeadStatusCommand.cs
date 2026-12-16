@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Clients.Commands.UpdateLeadStatus
 {
-    [Authorize(Roles = $"{Roles.Agent}")]
+    [Authorize(Roles = $"{Roles.Agent},{Roles.Admin},{Roles.Owner}")]
     public sealed class UpdateLeadStatusCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

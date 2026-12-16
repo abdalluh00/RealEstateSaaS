@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Appointments;
 using RealEstate.Application.Interfaces;
 using RealEstate.Shared.Common;
@@ -10,16 +11,21 @@ namespace RealEstate.Application.Features.Appointments.Queries.GetTodayAppointme
             ApiResponse<IReadOnlyList<AppointmentListDto>>>
     {
         private readonly IAppointmentRepository _appointments;
-
-        public GetTodayAppointmentsQueryHandler(IAppointmentRepository appointments)
-            => _appointments = appointments;
+        private readonly ITenantService _tenant;
+        public GetTodayAppointmentsQueryHandler(
+            IAppointmentRepository appointments,
+            ITenantService tenant)
+        {
+            _appointments = appointments;
+            _tenant = tenant;
+        }
 
         public async Task<ApiResponse<IReadOnlyList<AppointmentListDto>>> Handle(
             GetTodayAppointmentsQuery query,
             CancellationToken ct)
         {
             var result = await _appointments.GetTodayAsync(
-                query.CompanyId, query.AgentId, ct);
+                query.CompanyId, _tenant.IsAgent ? _tenant.UserId : query.AgentId, ct);
 
             return ApiResponse<IReadOnlyList<AppointmentListDto>>.Ok(result, "Success");
         }

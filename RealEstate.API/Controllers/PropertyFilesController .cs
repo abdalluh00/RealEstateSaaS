@@ -33,16 +33,13 @@ namespace RealEstate.API.Controllers
         [HttpPost("media")]
         [Authorize(Policy = Policies.AdminAndUp)]
         [Consumes("multipart/form-data")]
-        [ProducesResponseType(typeof(ApiResponse<object>), 200)]
-        [ProducesResponseType(typeof(ApiResponse<object>), 400)]
         public async Task<IActionResult> UploadMedia(
-            Guid propertyId,
-            [FromForm] UploadPropertyMediaCommand cmd,
-            CancellationToken ct = default)
+    Guid propertyId, [FromForm] UploadPropertyMediaCommand cmd, CancellationToken ct = default)
         {
-            var result = await _mediator.Send(
-                cmd, ct);
+            if (cmd.PropertyId != propertyId)
+                return BadRequest(ApiResponse<object>.Fail("معرف العقار غير متطابق"));
 
+            var result = await _mediator.Send(cmd, ct);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -99,10 +96,13 @@ namespace RealEstate.API.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]
         public async Task<IActionResult> UploadDocument(
-            Guid propertyId,
-            [FromForm] UploadPropertyDocumentCommand cmd,
-            CancellationToken ct = default)
+     Guid propertyId,
+     [FromForm] UploadPropertyDocumentCommand cmd,
+     CancellationToken ct = default)
         {
+            if (cmd.PropertyId != propertyId)
+                return BadRequest(ApiResponse<object>.Fail("معرف العقار غير متطابق"));
+
             var result = await _mediator.Send(cmd, ct);
             return result.Success ? Ok(result) : BadRequest(result);
         }

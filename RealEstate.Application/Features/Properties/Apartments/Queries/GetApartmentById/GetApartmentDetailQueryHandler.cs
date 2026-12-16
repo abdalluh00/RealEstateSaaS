@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Properties.Apartment;
 using RealEstate.Application.Features.Properties.Apartments.Queries.GetApartmentById;
 using RealEstate.Application.Interfaces.Properties;
@@ -11,9 +12,10 @@ namespace RealEstate.Application.Features.Apartments.Queries.GetApartmentDetail
         : IRequestHandler<GetApartmentDetailQuery, ApiResponse<ApartmentDetailDto>>
     {
         private readonly IApartmentRepository _apartments;
-
-        public GetApartmentDetailQueryHandler(IApartmentRepository apartments)
-            => _apartments = apartments;
+        private readonly ITenantService _tenant;
+        public GetApartmentDetailQueryHandler(IApartmentRepository apartments, ITenantService tenant)
+          {  _apartments = apartments;
+            _tenant = tenant; }
 
         public async Task<ApiResponse<ApartmentDetailDto>> Handle(
             GetApartmentDetailQuery query,
@@ -24,6 +26,15 @@ namespace RealEstate.Application.Features.Apartments.Queries.GetApartmentDetail
 
             if (apartment is null)
                 throw new NotFoundException("الشقة", query.Id);
+
+            if (_tenant.Role == "Viewer")
+                apartment = apartment with
+                {
+                    OwnerId = null,
+                    OwnerName = null,
+                    OwnerPhone = null,
+                    Documents = []
+                };
 
             return ApiResponse<ApartmentDetailDto>.Ok(apartment);
         }

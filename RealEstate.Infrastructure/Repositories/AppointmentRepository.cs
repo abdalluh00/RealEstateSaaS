@@ -20,6 +20,8 @@ namespace RealEstate.Infrastructure.Repositories
             {
                 Id = a.Id,
                 ScheduledAt = a.ScheduledAt,
+                StatusKey = a.Status.ToString(),
+                ResultKey = a.Result.HasValue ? a.Result.Value.ToString() : null,
                 Status = a.Status.ToArabicString(),
                 DurationMinutes = a.DurationMinutes,
                 PropertyId = a.PropertyId,
@@ -46,6 +48,7 @@ namespace RealEstate.Infrastructure.Repositories
             AppointmentStatus? status = null,
             DateTime? from = null,
             DateTime? to = null,
+            bool ascending = false,
             CancellationToken ct = default)
         {
             var query = _dbSet
@@ -75,8 +78,11 @@ namespace RealEstate.Infrastructure.Repositories
             if (totalCount == 0)
                 return PagedResult<AppointmentListDto>.Empty(page, pageSize);
 
-            var items = await query
-                .OrderByDescending(a => a.ScheduledAt)
+            var ordered = ascending
+                ? query.OrderBy(a => a.ScheduledAt)
+                : query.OrderByDescending(a => a.ScheduledAt);
+
+            var items = await ordered
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .Select(ToListDto)
@@ -97,6 +103,8 @@ namespace RealEstate.Infrastructure.Repositories
                 {
                     Id = a.Id,
                     ScheduledAt = a.ScheduledAt,
+                    StatusKey = a.Status.ToString(),
+                    ResultKey = a.Result.HasValue ? a.Result.Value.ToString() : null,
                     ActualVisitAt = a.ActualVisitAt,
                     DurationMinutes = a.DurationMinutes,
                     Status = a.Status.ToArabicString(),

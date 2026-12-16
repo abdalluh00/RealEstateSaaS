@@ -35,7 +35,7 @@ namespace RealEstate.Infrastructure.Persistence.Seeders
                 var agent = users.First(u =>
                     u.CompanyId == company.Id &&
                     u.Role == UserRole.Agent);
-
+                var contractStart = DateTime.UtcNow.AddMonths(-3).Date;
                 // ── Rent Contract (Apartment) ──────────────
                 var rentContract = new Contract
                 {
@@ -43,15 +43,15 @@ namespace RealEstate.Infrastructure.Persistence.Seeders
                     ContractNumber = $"CONT-{DateTime.UtcNow.Year}-{counter++:D4}",
                     ContractType = ContractType.Rent,
                     ContractStatus = ContractStatus.Active,
-                    Amount = 2500,
+                    Amount = 30000,
                     SecurityDeposit = 5000,
                     PaymentCycle = PaymentCycle.Monthly,
                     PaymentMethod = PaymentMethod.BankTransfer,
                     CommissionType = CommissionType.Percentage,
                     Commission = 5,
                     CommissionStatus = CommissionStatus.Pending,
-                    StartDate = DateTime.UtcNow,
-                    EndDate = DateTime.UtcNow.AddYears(1),
+                    StartDate = contractStart,
+                    EndDate = contractStart.AddYears(1),
                     Notes = "عقد إيجار سنوي مع دفع شهري",
                     PropertyId = apartment.Id,
                     ClientId = activeClient.Id,
@@ -70,7 +70,7 @@ namespace RealEstate.Infrastructure.Persistence.Seeders
                         Id = Guid.NewGuid(),
                         PaymentNumber = i + 1,
                         Amount = 2500,
-                        DueDate = DateTime.UtcNow.AddMonths(i),
+                        DueDate = contractStart.AddMonths(i),
                         PaymentStatus = i == 0
                             ? PaymentStatus.Paid    // first payment paid
                             : i < 3

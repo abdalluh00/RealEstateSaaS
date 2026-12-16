@@ -3,7 +3,7 @@
     public sealed record ChequeDetailDto
     {
         public Guid Id { get; init; }
-
+        public string StatusKey { get; init; } = string.Empty;
         // ── Cheque Info ───────────────────────────────────
         public string ChequeNumber { get; init; } = string.Empty;
         public string BankName { get; init; } = string.Empty;

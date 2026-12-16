@@ -25,11 +25,19 @@ namespace RealEstate.Application.Features.Contracts.Commands.CreateContract
 
             RuleFor(x => x.StartDate)
                 .NotEmpty().WithMessage("تاريخ البداية مطلوب");
+            RuleFor(x => x.EndDate)
+    .LessThanOrEqualTo(x => x.StartDate.AddYears(30))
+    .When(x => x.EndDate.HasValue)
+    .WithMessage("مدة العقد لا تتجاوز 30 سنة");
 
             RuleFor(x => x.EndDate)
                 .GreaterThan(x => x.StartDate)
                 .When(x => x.EndDate.HasValue)
                 .WithMessage("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية");
+            RuleFor(x => x.Commission)
+    .InclusiveBetween(0, 100)
+    .When(x => x.CommissionType == CommissionType.Percentage)
+    .WithMessage("نسبة العمولة يجب أن تكون بين 0 و 100");
 
             // Rent contracts must have PaymentCycle
             RuleFor(x => x.PaymentCycle)

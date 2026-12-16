@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Clients.Commands.CreateClient
 {
-    [Authorize(Roles = $"{Roles.Agent}")]
+    [Authorize(Roles = $"{Roles.Agent},{Roles.Admin},{Roles.Owner}")]
     public sealed class CreateClientCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

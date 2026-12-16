@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Clients;
 using RealEstate.Application.Interfaces;
 using RealEstate.Shared.Common;
@@ -10,9 +11,12 @@ namespace RealEstate.Application.Features.Clients.Queries.GetClientDetail
         : IRequestHandler<GetClientDetailQuery, ApiResponse<ClientDetailDto>>
     {
         private readonly IClientRepository _clients;
-
-        public GetClientDetailQueryHandler(IClientRepository clients)
-            => _clients = clients;
+        private readonly ITenantService _tenant;
+        public GetClientDetailQueryHandler(IClientRepository clients, ITenantService tenant)
+        {
+            _clients = clients;
+            _tenant = tenant;
+        }
 
         public async Task<ApiResponse<ClientDetailDto>> Handle(
             GetClientDetailQuery query,
@@ -23,6 +27,8 @@ namespace RealEstate.Application.Features.Clients.Queries.GetClientDetail
 
             if (client is null)
                 throw new NotFoundException("العميل", query.Id);
+            if (_tenant.IsAgent && client.AssignedAgentId != _tenant.UserId)
+                throw new NotFoundException("العميل", query.Id);   // not "forbidden": don't confirm it exists
 
             return ApiResponse<ClientDetailDto>.Ok(client);
         }

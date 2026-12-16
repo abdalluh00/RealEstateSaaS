@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Lands.Commands.DeleteLand
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class DeleteLandCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

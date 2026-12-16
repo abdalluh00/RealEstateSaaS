@@ -68,13 +68,28 @@ namespace RealEstate.Infrastructure.Persistence.Configurations
             builder.HasIndex(x => x.DueDate);
             builder.HasIndex(x => x.ReplacedByChequeId);
 
+            builder.HasOne<Payment>()
+     .WithMany()
+     .HasForeignKey(x => x.PaymentId)
+     .IsRequired(false)
+     .OnDelete(DeleteBehavior.Restrict);
+
+            // Database backstop for the "one live cheque per installment" rule
+            builder.HasIndex(x => x.PaymentId)
+                .IsUnique()
+                .HasFilter(
+                    "[PaymentId] IS NOT NULL AND [Status] <> 'Bounced' AND [Status] <> 'Cancelled'");
+
             // ── Composite Indexes ─────────────────────────
             builder.HasIndex(x => new { x.ContractId, x.ChequeOrder }).IsUnique();
             // no duplicate cheque order per contract
             builder.HasIndex(x => new { x.CompanyId, x.Status });
             builder.HasIndex(x => new { x.CompanyId, x.DueDate });
-            // upcoming cheques dashboard
-
+            // bounced and cancelled cheques no longer hold their order, so a replacement
+            // (or a corrected re-entry) can reuse it; this also backstops two admins replacing at once
+            builder.HasIndex(x => new { x.ContractId, x.ChequeOrder })
+     .IsUnique()
+     .HasFilter("[Status] <> 'Bounced' AND [Status] <> 'Cancelled'");
             // ── Soft Delete ───────────────────────────────
             builder.HasQueryFilter(x => !x.IsDeleted);
         }

@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.PropertyDocuments.Commands.DeleteDocument
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class DeleteDocumentCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

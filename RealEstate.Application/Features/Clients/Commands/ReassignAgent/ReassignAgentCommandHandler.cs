@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using RealEstate.Application.Interfaces;
+using RealEstate.Domain.Common.Enums;
+using RealEstate.Domain.Entities;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
 using RealEstate.Shared.Common.Exceptions;
@@ -12,13 +14,16 @@ namespace RealEstate.Application.Features.Clients.Commands.ReassignAgent
     {
         private readonly IClientRepository _clients;
         private readonly IUnitOfWork _uow;
+        private readonly IUserRepository _users;
 
         public ReassignAgentCommandHandler(
             IClientRepository clients,
-            IUnitOfWork uow)
+            IUnitOfWork uow,
+            IUserRepository users)
         {
             _clients = clients;
             _uow = uow;
+            _users = users;
         }
 
         public async Task<ApiResponse<bool>> Handle(
@@ -31,6 +36,11 @@ namespace RealEstate.Application.Features.Clients.Commands.ReassignAgent
 
             if (client is null)
                 throw new NotFoundException("العميل", cmd.Id);
+            if (cmd.NewAgentId.HasValue &&
+    !await _users.AnyAsync(
+        u => u.Id == cmd.NewAgentId.Value && u.CompanyId == cmd.CompanyId
+          && u.IsActive && u.Role != UserRole.Viewer, ct))
+                throw new ConflictException("الوكيل المحدد غير متاح للتعيين");
 
             client.AssignedAgentId = cmd.NewAgentId;
 

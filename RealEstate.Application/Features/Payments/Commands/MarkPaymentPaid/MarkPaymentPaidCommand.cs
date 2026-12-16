@@ -7,11 +7,11 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Payments.Commands.MarkPaymentPaid
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class MarkPaymentPaidCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {
-        public Guid Id { get; init; }
+        public Guid Id { get; set; }
         public Guid CompanyId { get; private set; }
         public DateTime PaidDate { get; init; }
         public PaymentMethod PaymentMethod { get; init; }

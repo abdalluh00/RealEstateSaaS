@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using RealEstate.Application.Common.Interfaces;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Common.Enums;
@@ -14,15 +14,18 @@ namespace RealEstate.Application.Features.Buildings.Commands.CreateBuilding
     {
         private readonly IBuildingRepository _buildings;
         private readonly IUnitOfWork _uow;
+        private readonly PropertyReferenceChecker _refs;
         private readonly IPropertyCodeGenerator _codeGenerator;
 
         public CreateBuildingCommandHandler(
             IBuildingRepository buildings,
             IUnitOfWork uow,
+            PropertyReferenceChecker refs,
             IPropertyCodeGenerator codeGenerator)
         {
             _buildings = buildings;
             _uow = uow;
+            _refs = refs;
             _codeGenerator = codeGenerator;
         }
 
@@ -30,6 +33,7 @@ namespace RealEstate.Application.Features.Buildings.Commands.CreateBuilding
             CreateBuildingCommand cmd,
             CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(cmd.OwnerId, cmd.AgentId, cmd.CompanyId, ct);
             var code = await _codeGenerator.GenerateAsync(cmd.CompanyId,"BUILD", ct);
 
             var building = new BuildingProperty

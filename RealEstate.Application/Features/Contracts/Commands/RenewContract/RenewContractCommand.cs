@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Contracts.Commands.RenewContract
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class RenewContractCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

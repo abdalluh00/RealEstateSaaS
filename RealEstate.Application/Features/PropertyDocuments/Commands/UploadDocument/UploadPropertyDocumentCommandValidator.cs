@@ -21,6 +21,10 @@ namespace RealEstate.Application.Features.PropertyDocuments.Commands.UploadDocum
 
             RuleFor(x => x.DocumentType)
                 .IsInEnum().WithMessage("نوع المستند غير صحيح");
+            RuleFor(x => x.DocumentNumber).MaximumLength(100)
+                          .WithMessage("رقم المستند لا يتجاوز 100 حرف");
+            RuleFor(x => x.Notes).MaximumLength(2000)
+                .WithMessage("الملاحظات لا تتجاوز 2000 حرف");
 
             RuleFor(x => x.File)
                 .NotNull().WithMessage("الملف مطلوب")

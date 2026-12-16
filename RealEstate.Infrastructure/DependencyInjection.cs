@@ -102,6 +102,10 @@ namespace RealEstate.Infrastructure
 
             services.AddHangfireServer();
             services.AddScoped<INotificationJobService, NotificationJobService>();
+            services.AddScoped<IFileAccessService, FileAccessService>();
+
+            services.AddScoped<IAuditLogger, AuditLogger>();
+            services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
             // ── Rate Limiting ─────────────────────────────
             services.AddRateLimiting(configuration);

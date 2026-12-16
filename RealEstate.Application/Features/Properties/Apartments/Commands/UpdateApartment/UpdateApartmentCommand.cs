@@ -6,7 +6,7 @@ using RealEstate.Shared.Authorization;
 using RealEstate.Shared.Common;
 namespace RealEstate.Application.Features.Properties.Apartments.Commands.UpdateApartment
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class UpdateApartmentCommand
          : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

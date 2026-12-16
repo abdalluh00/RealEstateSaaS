@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Buildings.Commands.DeleteBuilding
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class DeleteBuildingCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

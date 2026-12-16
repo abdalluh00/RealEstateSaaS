@@ -19,6 +19,7 @@ namespace RealEstate.Infrastructure.Repositories
             {
                 Id = p.Id,
                 PaymentNumber = p.PaymentNumber,
+                PaymentStatusKey = p.PaymentStatus.ToString(),
                 Amount = p.Amount,
                 DueDate = p.DueDate,
                 PaidDate = p.PaidDate,

@@ -20,6 +20,7 @@ namespace RealEstate.Application.Interfaces
             AppointmentStatus? status = null,
             DateTime? from = null,
             DateTime? to = null,
+            bool ascending = false,
             CancellationToken ct = default);
 
         Task<AppointmentDetailDto?> GetDetailByIdAsync(

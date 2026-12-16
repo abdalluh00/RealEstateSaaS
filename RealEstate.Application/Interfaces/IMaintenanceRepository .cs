@@ -20,12 +20,13 @@ namespace RealEstate.Application.Interfaces
             Guid? propertyId = null,
             Guid? assignedToId = null,
             DateTime? dateFrom = null,
-            DateTime? dateTo = null,
+            DateTime? dateTo = null, Guid? clientsOfAgent = null,
             CancellationToken ct = default);
 
         Task<MaintenanceDetailDto?> GetDetailByIdAsync(
             Guid id,
             Guid companyId,
+            Guid? clientsOfAgent = null,
             CancellationToken ct = default);
 
         // ── Commands ──────────────────────────────────────

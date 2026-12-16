@@ -1,12 +1,14 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Options;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Users;
 using RealEstate.Application.Interfaces;
+using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
 using RealEstate.Shared.Common.Exceptions;
 using RealEstate.Shared.Helpers;
 using RealEstate.Shared.Settings;
-using Microsoft.Extensions.Options;
 
 namespace RealEstate.Application.Features.Auth.Commands.AcceptInvitation
 {
@@ -16,17 +18,20 @@ namespace RealEstate.Application.Features.Auth.Commands.AcceptInvitation
         private readonly IUserRepository _users;
         private readonly IUnitOfWork _uow;
         private readonly IJwtService _jwt;
+        private readonly IAuditLogger _audit;
         private readonly JwtSettings _jwtSettings;
 
         public AcceptInvitationCommandHandler(
             IUserRepository users,
             IUnitOfWork uow,
             IJwtService jwt,
+            IAuditLogger audit,
             IOptions<JwtSettings> jwtSettings)
         {
             _users = users;
             _uow = uow;
             _jwt = jwt;
+            _audit = audit;
             _jwtSettings = jwtSettings.Value;
         }
 
@@ -56,6 +61,8 @@ namespace RealEstate.Application.Features.Auth.Commands.AcceptInvitation
             await _uow.SaveChangesAsync(ct);
 
             var token = _jwt.GenerateAccessToken(user);
+            await _audit.LogAsync(new AuditEntry("InvitationAccepted", AuditOutcome.Succeeded)
+            { CompanyId = user.CompanyId, UserId = user.Id, UserRole = user.Role.ToString() });
 
             return ApiResponse<LoginResponseDto>.Ok(new LoginResponseDto
             {

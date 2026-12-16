@@ -45,5 +45,8 @@ namespace RealEstate.Application.Interfaces
             string email,
             Guid userId,
             CancellationToken ct = default);
+
+        Task RegisterFailedLoginAsync(
+    Guid userId, int maxAttempts, DateTime lockedUntilIfReached, CancellationToken ct = default);
     }
 }

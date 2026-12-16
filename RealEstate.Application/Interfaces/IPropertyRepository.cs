@@ -45,7 +45,7 @@ namespace RealEstate.Application.Interfaces.Properties
             int pageSize,
             PropertyStatus? status = null,
             PropertyPurpose? purpose = null,
-            string? city = null,
+            string? city = null, string? search = null,
             CancellationToken ct = default);
 
         Task<PagedResult<PropertyListDto>> GetByAgentAsync(

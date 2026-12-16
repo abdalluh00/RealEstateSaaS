@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using RealEstate.Application.Common.Behaviors;
+using RealEstate.Application.Common.Services;
 using System.Reflection;
 
 namespace RealEstate.Application
@@ -20,6 +21,10 @@ namespace RealEstate.Application
 
                 // Order: Auth → Tenant → Validation → Handler
                 cfg.AddBehavior(
+                   typeof(IPipelineBehavior<,>),
+                   typeof(AuditBehavior<,>));
+
+                cfg.AddBehavior(
                     typeof(IPipelineBehavior<,>),
                     typeof(AuthorizationBehavior<,>));
 
@@ -31,6 +36,7 @@ namespace RealEstate.Application
                     typeof(IPipelineBehavior<,>),
                     typeof(ValidationBehavior<,>));
             });
+            services.AddScoped<PropertyReferenceChecker>();
 
             // ── FluentValidation ──────────────────────────
             services.AddValidatorsFromAssembly(assembly);

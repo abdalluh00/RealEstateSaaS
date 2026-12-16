@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Maintenance.Commands.AssignMaintenanceRequest
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class AssignMaintenanceRequestCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

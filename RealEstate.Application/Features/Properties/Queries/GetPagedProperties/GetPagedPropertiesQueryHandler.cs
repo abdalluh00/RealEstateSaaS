@@ -29,6 +29,7 @@ namespace RealEstate.Application.Features.Properties.Queries.GetPagedProperties
                 status: query.Status,
                 purpose: query.Purpose,
                 city: query.City,
+                search: query.Search,
                 ct: ct);
 
             // Map ReadModel → Dto (lightweight, no DB call)

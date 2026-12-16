@@ -22,6 +22,7 @@ namespace RealEstate.Infrastructure.Repositories
                 Email = u.Email,
                 Phone = u.Phone,
                 Role = u.Role.ToArabicString(),
+                RoleKey = u.Role.ToString(),
                 IsActive = u.IsActive,
                 IsInvitationAccepted = u.IsInvitationAccepted,
                 LastLoginAt = u.LastLoginAt,
@@ -118,5 +119,14 @@ namespace RealEstate.Infrastructure.Repositories
             CancellationToken ct = default) =>
             await _dbSet
                 .AnyAsync(u => u.Email == email && u.Id != userId, ct);
+
+        public async Task RegisterFailedLoginAsync(
+    Guid userId, int maxAttempts, DateTime lockedUntilIfReached, CancellationToken ct = default) =>
+    await _dbSet.Where(u => u.Id == userId).ExecuteUpdateAsync(s => s
+        // the counter restarts when a lock begins
+        .SetProperty(u => u.FailedLoginAttempts,
+            u => u.FailedLoginAttempts + 1 >= maxAttempts ? 0 : u.FailedLoginAttempts + 1)
+        .SetProperty(u => u.LockedUntil,
+            u => u.FailedLoginAttempts + 1 >= maxAttempts ? lockedUntilIfReached : u.LockedUntil), ct);
     }
 }

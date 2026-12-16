@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
@@ -13,19 +14,22 @@ namespace RealEstate.Application.Features.Properties.Offices.Commands.UpdateOffi
     public class UpdateOfficeHandler : IRequestHandler<UpdateOfficeCommand, ApiResponse<bool>>
     {
         private readonly IOfficeRepository _officeRepository;
+        private readonly PropertyReferenceChecker _refs;
        
         private readonly IUnitOfWork _unitOfWork;
 
-        public UpdateOfficeHandler(
+        public UpdateOfficeHandler(PropertyReferenceChecker refs,
             IOfficeRepository officeRepository,
             IUnitOfWork unitOfWork)
         {
             _officeRepository = officeRepository;
             _unitOfWork = unitOfWork;
+            _refs = refs;
         }
 
         public async Task<ApiResponse<bool>> Handle(UpdateOfficeCommand request, CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(request.OwnerId, request.AgentId, request.CompanyId, ct, request.ParentPropertyId);
             var office = await _officeRepository.Query()
                 .FirstOrDefaultAsync(x => x.Id == request.Id
                                        && x.CompanyId == request.CompanyId, ct);

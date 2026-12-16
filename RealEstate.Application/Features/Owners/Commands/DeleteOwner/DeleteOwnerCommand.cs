@@ -5,7 +5,7 @@ using RealEstate.Shared.Authorization;
 using RealEstate.Shared.Common;
 namespace RealEstate.Application.Features.Owners.Commands.DeleteOwner
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class DeleteOwnerCommand
          : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

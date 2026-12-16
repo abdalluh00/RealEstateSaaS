@@ -17,7 +17,8 @@ namespace RealEstate.Infrastructure.Services
             var year = DateTime.UtcNow.Year;
 
             var count = await _context.Contracts
-                .CountAsync(x => x.CompanyId == companyId, ct);
+             .IgnoreQueryFilters()
+             .CountAsync(x => x.CompanyId == companyId, ct);
 
             return $"CONT-{year}-{(count + 1):D4}";
         }

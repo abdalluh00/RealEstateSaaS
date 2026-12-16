@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.Interfaces;
 using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
@@ -13,13 +14,16 @@ namespace RealEstate.Application.Features.Clients.Commands.UpdateClient
     {
         private readonly IClientRepository _clients;
         private readonly IUnitOfWork _uow;
+        private readonly ITenantService _tenant;
 
         public UpdateClientCommandHandler(
             IClientRepository clients,
-            IUnitOfWork uow)
+            IUnitOfWork uow,
+            ITenantService tenant)
         {
             _clients = clients;
             _uow = uow;
+            _tenant = tenant;
         }
 
         public async Task<ApiResponse<bool>> Handle(
@@ -31,6 +35,8 @@ namespace RealEstate.Application.Features.Clients.Commands.UpdateClient
                                        && x.CompanyId == cmd.CompanyId, ct);
 
             if (client is null)
+                throw new NotFoundException("العميل", cmd.Id);
+            if (_tenant.IsAgent && client.AssignedAgentId != _tenant.UserId)
                 throw new NotFoundException("العميل", cmd.Id);
 
             var phoneTaken = await _clients.PhoneExistsForAnotherClientAsync(

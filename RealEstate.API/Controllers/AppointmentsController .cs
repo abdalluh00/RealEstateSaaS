@@ -22,7 +22,7 @@ namespace RealEstate.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/appointments")]
-    [Authorize(Policy = Policies.AgentAndUp)]
+    [Authorize(Policy = Policies.StaffOnly)]
     [EnableRateLimiting(RateLimitPolicies.General)]
     public class AppointmentController : ControllerBase
     {
@@ -49,6 +49,7 @@ namespace RealEstate.API.Controllers
             [FromQuery] AppointmentStatus? status = null,
             [FromQuery] DateTime? from = null,
             [FromQuery] DateTime? to = null,
+            [FromQuery] bool ascending = false,
             CancellationToken ct = default)
         {
             var result = await _mediator.Send(new GetPagedAppointmentsQuery
@@ -60,7 +61,8 @@ namespace RealEstate.API.Controllers
                 PropertyId = propertyId,
                 Status = status,
                 From = from,
-                To = to
+                To = to,
+                Ascending = ascending
             }, ct);
 
             return result.Success ? Ok(result) : BadRequest(result);

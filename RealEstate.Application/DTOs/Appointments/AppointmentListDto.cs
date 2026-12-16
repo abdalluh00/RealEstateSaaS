@@ -4,6 +4,8 @@
     {
         public Guid Id { get; init; }
         public DateTime ScheduledAt { get; init; }
+        public string StatusKey { get; init; } = string.Empty;
+        public string? ResultKey { get; init; }
         public string Status { get; init; } = string.Empty;
         public int? DurationMinutes { get; init; }
 

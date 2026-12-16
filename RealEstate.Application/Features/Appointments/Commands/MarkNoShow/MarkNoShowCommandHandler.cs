@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.Interfaces;
 using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
@@ -14,12 +15,16 @@ namespace RealEstate.Application.Features.Appointments.Commands.MarkNoShow
         private readonly IAppointmentRepository _appointments;
         private readonly IUnitOfWork _uow;
 
+        private readonly ITenantService _tenant;
+
         public MarkNoShowCommandHandler(
             IAppointmentRepository appointments,
-            IUnitOfWork uow)
+            IUnitOfWork uow,
+            ITenantService tenant)
         {
             _appointments = appointments;
             _uow = uow;
+            _tenant = tenant;
         }
 
         public async Task<ApiResponse<bool>> Handle(
@@ -31,6 +36,11 @@ namespace RealEstate.Application.Features.Appointments.Commands.MarkNoShow
                                        && a.CompanyId == cmd.CompanyId, ct);
 
             if (appointment is null)
+                throw new NotFoundException("الموعد", cmd.Id);
+
+            // agents act only on their own appointments; 404 rather than 403,
+            // so other ids aren't confirmed to exist
+            if (_tenant.IsAgent && appointment.AgentId != _tenant.UserId)
                 throw new NotFoundException("الموعد", cmd.Id);
 
             if (appointment.Status != AppointmentStatus.Confirmed)

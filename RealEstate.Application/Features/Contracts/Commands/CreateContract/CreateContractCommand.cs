@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Contracts.Commands.CreateContract
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class CreateContractCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

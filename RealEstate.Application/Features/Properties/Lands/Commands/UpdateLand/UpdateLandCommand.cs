@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Lands.Commands.UpdateLand
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class UpdateLandCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

@@ -113,6 +113,7 @@ namespace RealEstate.Application.Common.Extensions
             LeadSource.Referral => "إحالة",
             LeadSource.WalkIn => "زيارة مباشرة",
             LeadSource.Call => "مكالمة هاتفية",
+            LeadSource.Other => "غير محدد",
             _ => value.ToString()
         };
 

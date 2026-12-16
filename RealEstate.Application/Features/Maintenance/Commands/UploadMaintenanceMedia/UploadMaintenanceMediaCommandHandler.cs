@@ -16,8 +16,9 @@ namespace RealEstate.Application.Features.Maintenance.Commands.UploadMaintenance
         private readonly IMaintenanceRepository _maintenance;
         private readonly IFileStorageService _storage;
         private readonly IUnitOfWork _uow;
+        private readonly ITenantService _tenant;
 
-        public UploadMaintenanceMediaCommandHandler(
+        public UploadMaintenanceMediaCommandHandler(ITenantService tenant,
             IMaintenanceMediaRepository mediaRepo,
             IMaintenanceRepository maintenance,
             IFileStorageService storage,
@@ -27,6 +28,7 @@ namespace RealEstate.Application.Features.Maintenance.Commands.UploadMaintenance
             _maintenance = maintenance;
             _storage = storage;
             _uow = uow;
+            _tenant = tenant;   
         }
 
         public async Task<ApiResponse<Guid>> Handle(
@@ -34,41 +36,45 @@ namespace RealEstate.Application.Features.Maintenance.Commands.UploadMaintenance
             CancellationToken ct)
         {
             var request = await _maintenance.GetByIdForCommandAsync(
-                cmd.MaintenanceRequestId, cmd.CompanyId, ct);
+     cmd.MaintenanceRequestId, cmd.CompanyId, ct)
+     ?? throw new NotFoundException("طلب الصيانة", cmd.MaintenanceRequestId);
 
-            if (request is null)
-                throw new NotFoundException("طلب الصيانة", cmd.MaintenanceRequestId);
+            // the client controls this string: strip any path, and fit the 200-char column
+            var safeName = Path.GetFileName(cmd.File.FileName);
+            if (safeName.Length > 200) safeName = safeName[^200..];
+            var ext = Path.GetExtension(safeName).ToLowerInvariant();
 
-            var ext = Path.GetExtension(cmd.File.FileName).ToLowerInvariant();
-            var mediaType = ext == ".mp4"
-                ? MaintenanceMediaType.Video
-                : MaintenanceMediaType.Image;
-
-            var folder = $"maintenance/{cmd.MaintenanceRequestId}";
+            await using var stream = cmd.File.OpenReadStream();
             var url = await _storage.SaveAsync(
-                cmd.File.OpenReadStream(),
-                cmd.File.FileName,
-                folder,
-                ct);
+                stream, safeName, $"maintenance/{cmd.MaintenanceRequestId}", ct);
 
             var media = new MaintenanceMedia
             {
                 MaintenanceRequestId = cmd.MaintenanceRequestId,
                 CompanyId = cmd.CompanyId,
                 FileUrl = url,
-                FileName = cmd.File.FileName,
+                FileName = safeName,
                 FileSizeInBytes = cmd.File.Length,
                 MimeType = cmd.File.ContentType,
-                MediaType = mediaType,
+                MediaType = ext == ".mp4" ? MaintenanceMediaType.Video : MaintenanceMediaType.Image,
                 Stage = cmd.Stage,
-                UploadedByType = cmd.UploadedByType,
-                UploadedById = cmd.UploadedById
+                // from the logged-in user, never from the request body
+                UploadedByType = UploadedByType.User,
+                UploadedById = _tenant.UserId
             };
 
-            _mediaRepo.Add(media);
-            await _uow.SaveChangesAsync(ct);
+            try
+            {
+                _mediaRepo.Add(media);
+                await _uow.SaveChangesAsync(ct);
+            }
+            catch
+            {
+                await _storage.DeleteAsync(url, ct);   // no orphan file if the save fails
+                throw;
+            }
 
-            return ApiResponse<Guid>.Ok(media.Id, "تم رفع الصورة بنجاح");
+            return ApiResponse<Guid>.Ok(media.Id, "تم رفع الملف بنجاح");
         }
     }
 }

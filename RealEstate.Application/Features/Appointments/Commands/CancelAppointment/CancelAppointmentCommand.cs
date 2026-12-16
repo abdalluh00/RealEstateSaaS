@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Appointments.Commands.CancelAppointment
 {
-    [Authorize(Roles = $"{Roles.Agent}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner},{Roles.Agent}")]
     public sealed class CancelAppointmentCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

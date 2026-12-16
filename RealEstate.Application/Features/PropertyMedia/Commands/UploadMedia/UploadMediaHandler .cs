@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Helpers;
 using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.Interfaces;
 using RealEstate.Application.Interfaces.Properties;
@@ -6,7 +7,6 @@ using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
 using RealEstate.Shared.Common.Exceptions;
-
 namespace RealEstate.Application.Features.PropertyMedia.Commands.UploadMedia
 {
     public sealed class UploadPropertyMediaCommandHandler
@@ -29,32 +29,25 @@ namespace RealEstate.Application.Features.PropertyMedia.Commands.UploadMedia
             _uow = uow;
         }
 
-        public async Task<ApiResponse<Guid>> Handle(
-            UploadPropertyMediaCommand cmd,
-            CancellationToken ct)
+        public async Task<ApiResponse<Guid>> Handle(UploadPropertyMediaCommand cmd, CancellationToken ct)
         {
-            // ── Property must exist ───────────────────────
-            var propertyExists = await _properties.ExistsAsync(
-                cmd.PropertyId, cmd.CompanyId, ct);
-
-            if (!propertyExists)
+            if (!await _properties.ExistsAsync(cmd.PropertyId, cmd.CompanyId, ct))
                 throw new NotFoundException("العقار", cmd.PropertyId);
 
-            // ── Detect media type from extension ──────────
-            var ext = Path.GetExtension(cmd.File.FileName).ToLowerInvariant();
-            var mediaType = ext == ".mp4"
-                ? MediaType.Video
-                : MediaType.Image;
+            // the client controls this string: strip any path, and fit the 200-char column
+            var safeName = Path.GetFileName(cmd.File.FileName);
+            if (safeName.Length > 200) safeName = safeName[^200..];
+            var ext = Path.GetExtension(safeName).ToLowerInvariant();
 
-            // ── Save file to disk ─────────────────────────
-            var folder = $"properties/{cmd.PropertyId}/media";
+            await using var stream = cmd.File.OpenReadStream();
+            if (!await FileSignature.MatchesAsync(stream, ext, ct))
+                throw new ValidationException("الملف تالف أو نوعه لا يطابق امتداده");
+
+            var mediaType = ext == ".mp4" ? MediaType.Video : MediaType.Image;
             var url = await _storage.SaveAsync(
-                cmd.File.OpenReadStream(),
-                cmd.File.FileName,
-                folder,
-                ct);
+                stream, safeName, $"properties/{cmd.PropertyId}/media", ct);
 
-            // ── First media auto-becomes cover ────────────
+            // only an image can be the cover
             var hasCover = await _mediaRepo.HasCoverAsync(cmd.PropertyId, ct);
 
             var media = new Domain.Entities.Properties.PropertyMedia
@@ -66,16 +59,24 @@ namespace RealEstate.Application.Features.PropertyMedia.Commands.UploadMedia
                 Title = cmd.Title,
                 Description = cmd.Description,
                 SortOrder = cmd.SortOrder,
-                IsCover = !hasCover, // first upload = cover
-                FileName = cmd.File.FileName,
+                IsCover = mediaType == MediaType.Image && !hasCover,
+                FileName = safeName,
                 FileSizeInBytes = cmd.File.Length,
                 MimeType = cmd.File.ContentType
             };
 
-            _mediaRepo.Add(media);
-            await _uow.SaveChangesAsync(ct);
+            try
+            {
+                _mediaRepo.Add(media);
+                await _uow.SaveChangesAsync(ct);
+            }
+            catch
+            {
+                await _storage.DeleteAsync(url, ct);   // no orphan file if the save fails
+                throw;
+            }
 
-            return ApiResponse<Guid>.Ok(media.Id, "تم رفع الصورة بنجاح");
+            return ApiResponse<Guid>.Ok(media.Id, "تم رفع الملف بنجاح");
         }
     }
 }

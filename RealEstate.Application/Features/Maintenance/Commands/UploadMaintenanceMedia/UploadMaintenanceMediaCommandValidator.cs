@@ -27,8 +27,7 @@ namespace RealEstate.Application.Features.Maintenance.Commands.UploadMaintenance
             RuleFor(x => x.Stage)
                 .IsInEnum().WithMessage("مرحلة الصورة غير صحيحة");
 
-            RuleFor(x => x.UploadedById)
-                .NotEmpty().WithMessage("معرف من رفع الملف مطلوب");
+           
         }
     }
 }

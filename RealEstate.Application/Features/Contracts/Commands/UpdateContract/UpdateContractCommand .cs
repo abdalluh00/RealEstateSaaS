@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Contracts;
 using RealEstate.Domain.Common.Enums;
+using RealEstate.Shared.Authorization;
 using RealEstate.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,7 @@ using System.Text;
 
 namespace RealEstate.Application.Features.Contracts.Commands.UpdateContract
 {
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     [Authorize(Roles = "Owner,Admin")]
     public record UpdateContractCommand : IRequest<ApiResponse<ContractDetailDto>>, IAutoTenantRequest
     {

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Users;
 using RealEstate.Application.Interfaces;
+using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Entities;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
@@ -21,6 +22,7 @@ namespace RealEstate.Application.Features.Auth.Commands.RefreshToken
         private readonly IJwtService _jwt;
         private readonly IHttpContextAccessor _httpContext;
         private readonly ITokenService _tokenService;
+        private readonly IAuditLogger _audit;
         private readonly JwtSettings _jwtSettings;
 
         public RefreshTokenCommandHandler(ITokenService tokenService,
@@ -28,6 +30,7 @@ namespace RealEstate.Application.Features.Auth.Commands.RefreshToken
             IUnitOfWork uow,
             IJwtService jwt,
             IHttpContextAccessor httpContext,
+            IAuditLogger audit,
             IOptions<JwtSettings> jwtSettings)
         {
             _refreshTokens = refreshTokens;
@@ -35,6 +38,7 @@ namespace RealEstate.Application.Features.Auth.Commands.RefreshToken
             _jwt = jwt;
             _httpContext = httpContext;
             _tokenService = tokenService;
+            _audit = audit;
             _jwtSettings = jwtSettings.Value;
         }
 
@@ -68,6 +72,14 @@ namespace RealEstate.Application.Features.Auth.Commands.RefreshToken
                     "from IP {Ip} — revoking all tokens",
                     refreshToken.UserId,
                     context.Connection.RemoteIpAddress);
+
+                await _audit.LogAsync(
+     new AuditEntry("RefreshTokenReuse", AuditOutcome.Denied)
+     {
+         CompanyId = refreshToken.CompanyId,
+         UserId = refreshToken.UserId,
+         Error = "RevokedTokenReused"
+     });
 
                 await _refreshTokens.RevokeAllUserTokensAsync(
                     refreshToken.UserId,

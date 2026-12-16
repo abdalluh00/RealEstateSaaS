@@ -1,4 +1,6 @@
-﻿using MediatR;
+﻿
+using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.Interfaces;
 using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Entities;
@@ -13,19 +15,43 @@ namespace RealEstate.Application.Features.Clients.Commands.CreateClient
     {
         private readonly IClientRepository _clients;
         private readonly IUnitOfWork _uow;
+        private readonly IUserRepository _users;
+        private readonly ITenantService _tenant;
 
         public CreateClientCommandHandler(
             IClientRepository clients,
-            IUnitOfWork uow)
+            IUnitOfWork uow,
+            IUserRepository users,
+            ITenantService tenant)
         {
             _clients = clients;
             _uow = uow;
+            _users = users;
+            _tenant = tenant;
         }
 
         public async Task<ApiResponse<Guid>> Handle(
             CreateClientCommand cmd,
             CancellationToken ct)
         {
+            // Agents can only assign clients to themselves.
+            var agentId = _tenant.IsAgent
+                ? _tenant.UserId
+                : cmd.AssignedAgentId;
+
+            // Ensure the assigned agent belongs to this company
+            // and is active and not a Viewer.
+            if (agentId.HasValue &&
+                !await _users.AnyAsync(
+                    u => u.Id == agentId.Value
+                      && u.CompanyId == cmd.CompanyId
+                      && u.IsActive
+                      && u.Role != UserRole.Viewer,
+                    ct))
+            {
+                throw new ConflictException("الوكيل المحدد غير متاح للتعيين");
+            }
+
             var phoneExists = await _clients.PhoneExistsAsync(
                 cmd.Phone, cmd.CompanyId, ct);
 
@@ -39,8 +65,8 @@ namespace RealEstate.Application.Features.Clients.Commands.CreateClient
                 Email = cmd.Email,
                 NationalId = cmd.NationalId,
                 Nationality = cmd.Nationality,
-                Source =(LeadSource) cmd.Source!,
-                AssignedAgentId = cmd.AssignedAgentId,
+                Source = cmd.Source ?? LeadSource.Other,
+                AssignedAgentId = agentId,
                 Notes = cmd.Notes,
                 CompanyId = cmd.CompanyId,
                 LeadStatus = LeadStatus.Lead,

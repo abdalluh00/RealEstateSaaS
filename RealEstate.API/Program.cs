@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using RealEstate.API.Authorization;
+using RealEstate.API.Configuration;
 using RealEstate.API.Extensions;
 using RealEstate.API.HealthChecks;
 using RealEstate.API.Helpers;
@@ -12,6 +13,7 @@ using RealEstate.API.Middleware;
 using RealEstate.API.Services;
 using RealEstate.Application;
 using RealEstate.Application.Common.Interfaces;
+using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Infrastructure;
 using RealEstate.Infrastructure.Persistence;
@@ -20,6 +22,7 @@ using RealEstate.Shared.Authorization;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -34,12 +37,21 @@ try
 
     var builder = WebApplication.CreateBuilder(args);
 
+    StartupChecks.EnsureConfigured(builder.Configuration, builder.Environment);
+    builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);   // don't announce the server software
+
     builder.Services.AddHealthChecks(builder.Configuration);
     // API layer owns this registration
     builder.Services.AddScoped<ITokenService, CookieTokenService>();
     builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
 
-    
+    builder.Services.AddHsts(o =>
+    {
+        o.MaxAge = TimeSpan.FromDays(30);   // raise to 365 once everything is confirmed on HTTPS
+        o.IncludeSubDomains = false;
+        o.Preload = false;
+    });
+
     // ── Serilog ───────────────────────────────────────────
     builder.Host.UseSerilog((context, services, config) =>
         config
@@ -146,13 +158,32 @@ try
                 return Task.CompletedTask;
             },
 
-            OnForbidden = context =>
+
+            OnForbidden = async context =>
             {
                 Log.Warning(
                     "Forbidden access attempt to {Path}",
                     context.HttpContext.Request.Path);
-                return Task.CompletedTask;
+
+                var http = context.HttpContext;
+
+                Guid? ClaimId(string type) =>
+                    Guid.TryParse(http.User.FindFirstValue(type), out var g)
+                        ? g
+                        : null;
+
+                await http.RequestServices
+                    .GetRequiredService<IAuditLogger>()
+                    .LogAsync(
+                        new AuditEntry("AccessDenied", AuditOutcome.Denied)
+                        {
+                            CompanyId = ClaimId("CompanyId"),
+                            UserId = ClaimId(ClaimTypes.NameIdentifier),
+                            UserRole = http.User.FindFirstValue(ClaimTypes.Role),
+                            Subject = $"{http.Request.Method} {http.Request.Path}"
+                        });
             }
+
         };
     });
 
@@ -167,24 +198,20 @@ try
 
         options.AddPolicy(Policies.SameCompany, policy =>
             policy.Requirements.Add(new SameCompanyRequirement()));
+
+        options.AddPolicy(Policies.StaffOnly, policy =>
+           policy.RequireRole(Roles.Owner, Roles.Admin, Roles.Agent));
+
+        options.AddPolicy(Policies.OwnerOnly, p => p.RequireRole(Roles.Owner));
     });
 
     builder.Services.AddScoped<IAuthorizationHandler, SameCompanyHandler>();
 
     // ── CORS ──────────────────────────────────────────────
-    builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("AllowFrontend", policy =>
-            policy
-               .WithOrigins(
-                        "http://localhost:3000",
-                        "http://localhost:5173",
-                        "http://localhost:5174",
-                        "http://localhost:5175")
-                .AllowAnyHeader()
-                .AllowAnyMethod()
-                .AllowCredentials());
-    });
+    var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+    builder.Services.AddCors(options => options.AddPolicy("AllowFrontend", policy => policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
     // ── wwwroot auto-create ───────────────────────────────
     var uploadsPath = Path.Combine(
@@ -194,6 +221,9 @@ try
     Directory.CreateDirectory(uploadsPath);
 
     var app = builder.Build();
+
+    app.UseMiddleware<SecurityHeadersMiddleware>();
+    if (!app.Environment.IsDevelopment()) app.UseHsts();   // ahead of ExceptionMiddleware and the redirect
 
     // ── Seed database (development only) ──────────────────
     if (app.Environment.IsDevelopment())
@@ -289,12 +319,19 @@ try
     .DisableRateLimiting()
     .RequireAuthorization(Policies.AdminAndUp);
 
-    app.UseHangfireDashboard("/jobs");
-    app.MapHangfireDashboard();
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseHangfireDashboard("/jobs");
+    }
+
+
+    //app.UseHangfireDashboard("/jobs");
+    //app.MapHangfireDashboard();
 
     // ── Schedule Hangfire Jobs ────────────────────────────
-    using (var scope = app.Services.CreateScope())
+    if (!app.Environment.IsEnvironment("Testing"))
     {
+        using var scope = app.Services.CreateScope();
         var jobService = scope.ServiceProvider
             .GetRequiredService<INotificationJobService>();
         jobService.ScheduleJobs();
@@ -310,8 +347,12 @@ try
 catch (Exception ex)
 {
     Log.Fatal(ex, "RealEstate API failed to start");
+    throw;
 }
 finally
 {
     Log.CloseAndFlush();
 }
+
+// Required for WebApplicationFactory integration tests
+public partial class Program { }

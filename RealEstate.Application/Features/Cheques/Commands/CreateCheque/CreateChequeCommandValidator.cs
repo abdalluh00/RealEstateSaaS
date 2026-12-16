@@ -3,7 +3,7 @@
 namespace RealEstate.Application.Features.Cheques.Commands.CreateCheque
 {
     public sealed class CreateChequeCommandValidator
-        : AbstractValidator<CreateChequeCommand>
+        : AbstractValidator<AddChequeCommand>
     {
         public CreateChequeCommandValidator()
         {
@@ -34,6 +34,7 @@ namespace RealEstate.Application.Features.Cheques.Commands.CreateCheque
             RuleFor(x => x.ContractId)
                 .NotEmpty()
                 .WithMessage("العقد مطلوب");
+
         }
     }
 }

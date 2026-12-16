@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Appointments;
 using RealEstate.Application.Interfaces;
 using RealEstate.Shared.Common;
@@ -10,9 +11,14 @@ namespace RealEstate.Application.Features.Appointments.Queries.GetAppointmentDet
         : IRequestHandler<GetAppointmentDetailQuery, ApiResponse<AppointmentDetailDto>>
     {
         private readonly IAppointmentRepository _appointments;
-
-        public GetAppointmentDetailQueryHandler(IAppointmentRepository appointments)
-            => _appointments = appointments;
+        private readonly ITenantService _tenant;
+        public GetAppointmentDetailQueryHandler(
+            IAppointmentRepository appointments,
+            ITenantService tenant)
+        {
+            _appointments = appointments;
+            _tenant = tenant;
+        }
 
         public async Task<ApiResponse<AppointmentDetailDto>> Handle(
             GetAppointmentDetailQuery query,
@@ -22,6 +28,8 @@ namespace RealEstate.Application.Features.Appointments.Queries.GetAppointmentDet
                 query.Id, query.CompanyId, ct);
 
             if (appointment is null)
+                throw new NotFoundException("الموعد", query.Id);
+            if (_tenant.IsAgent && appointment.AgentId != _tenant.UserId)
                 throw new NotFoundException("الموعد", query.Id);
 
             return ApiResponse<AppointmentDetailDto>.Ok(appointment, "Success");

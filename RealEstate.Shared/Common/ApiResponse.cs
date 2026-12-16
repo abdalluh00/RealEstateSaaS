@@ -1,6 +1,14 @@
 ﻿namespace RealEstate.Shared.Common
 {
-    public sealed class ApiResponse<T>
+
+    public interface IApiResponse
+    {
+        bool Success { get; }
+        string Message { get; }
+        IReadOnlyList<string> Errors { get; }
+    }
+
+    public sealed class ApiResponse<T> : IApiResponse
     {
         public bool Success { get; init; }
         public string Message { get; init; } = string.Empty;

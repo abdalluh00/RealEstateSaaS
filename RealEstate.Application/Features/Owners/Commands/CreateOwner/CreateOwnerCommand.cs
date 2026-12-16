@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Owners.Commands.CreateOwner
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class CreateOwnerCommand
           : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

@@ -4,6 +4,7 @@ using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
 using RealEstate.Shared.Common.Exceptions;
+using RealEstate.Application.Common.Services;
 
 namespace RealEstate.Application.Features.Lands.Commands.UpdateLand
 {
@@ -11,11 +12,15 @@ namespace RealEstate.Application.Features.Lands.Commands.UpdateLand
         : IRequestHandler<UpdateLandCommand, ApiResponse<bool>>
     {
         private readonly ILandRepository _lands;
+        private readonly PropertyReferenceChecker _refs;
         private readonly IUnitOfWork _uow;
 
-        public UpdateLandCommandHandler(ILandRepository lands, IUnitOfWork uow)
+        public UpdateLandCommandHandler(ILandRepository lands, PropertyReferenceChecker refs, IUnitOfWork uow)
         {
             _lands = lands;
+            _refs = refs;
+            _uow = uow;
+        
             _uow = uow;
         }
 
@@ -23,6 +28,7 @@ namespace RealEstate.Application.Features.Lands.Commands.UpdateLand
             UpdateLandCommand cmd,
             CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(cmd.OwnerId, cmd.AgentId, cmd.CompanyId, ct);
             var land = await _lands.Query()
                 .FirstOrDefaultAsync(x => x.Id == cmd.Id
                                        && x.CompanyId == cmd.CompanyId, ct);

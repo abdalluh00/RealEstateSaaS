@@ -74,6 +74,7 @@ namespace RealEstate.API.Controllers
         /// الحصول على وحدات العمارة
         /// </summary>
         /// <param name="id">معرف العمارة</param>
+        /// <param name="ct">Cancellation token.</param>
         [HttpGet("{id:guid}/units")]
         [ProducesResponseType(typeof(ApiResponse<List<PropertyListDto>>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 404)]

@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Common.Enums;
@@ -12,10 +13,12 @@ namespace RealEstate.Application.Features.Lands.Commands.CreateLand
         : IRequestHandler<CreateLandCommand, ApiResponse<Guid>>
     {
         private readonly ILandRepository _lands;
+        private readonly PropertyReferenceChecker _refs;
         private readonly IUnitOfWork _uow;
         private readonly IPropertyCodeGenerator _codeGenerator;
 
         public CreateLandCommandHandler(
+            PropertyReferenceChecker refs,
             ILandRepository lands,
             IUnitOfWork uow,
             IPropertyCodeGenerator codeGenerator)
@@ -23,12 +26,14 @@ namespace RealEstate.Application.Features.Lands.Commands.CreateLand
             _lands = lands;
             _uow = uow;
             _codeGenerator = codeGenerator;
+            _refs = refs;
         }
 
         public async Task<ApiResponse<Guid>> Handle(
             CreateLandCommand cmd,
             CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(cmd.OwnerId, cmd.AgentId, cmd.CompanyId, ct);
             var code = await _codeGenerator.GenerateAsync(cmd.CompanyId, "", ct);
 
             var land = new LandProperty

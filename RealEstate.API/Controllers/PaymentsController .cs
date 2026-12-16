@@ -16,7 +16,7 @@ namespace RealEstate.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/payments")]
-    [Authorize(Policy = Policies.AgentAndUp)]
+    [Authorize(Policy = Policies.AdminAndUp)]
     [EnableRateLimiting(RateLimitPolicies.General)]
     public class PaymentController : ControllerBase
     {
@@ -68,6 +68,7 @@ namespace RealEstate.API.Controllers
             [FromBody] MarkPaymentPaidCommand cmd,
             CancellationToken ct = default)
         {
+            cmd.Id = id;
             var result = await _mediator.Send(cmd, ct);
             return result.Success ? Ok(result) : BadRequest(result);
         }
@@ -84,6 +85,7 @@ namespace RealEstate.API.Controllers
             [FromBody] CancelPaymentCommand cmd,
             CancellationToken ct = default)
         {
+            cmd.Id = id;
             var result = await _mediator.Send(cmd, ct);
             return result.Success ? Ok(result) : BadRequest(result);
         }

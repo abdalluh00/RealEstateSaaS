@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Common.Enums;
@@ -12,9 +13,11 @@ namespace RealEstate.Application.Features.Properties.Villas.Commands.CreateVilla
     {
         private readonly IVillaRepository _villaRepository;
         private readonly IUnitOfWork _unitOfWork;
+
+       private readonly PropertyReferenceChecker _refs;
         IPropertyCodeGenerator _codeGenerator;
 
-        public CreateVillaCommandHandler(
+        public CreateVillaCommandHandler(PropertyReferenceChecker refs,
             IVillaRepository villaRepository,
              IPropertyCodeGenerator codeGenerator,
             IUnitOfWork unitOfWork)
@@ -22,10 +25,13 @@ namespace RealEstate.Application.Features.Properties.Villas.Commands.CreateVilla
             _villaRepository = villaRepository;
             _codeGenerator = codeGenerator;
             _unitOfWork = unitOfWork;
+            _refs = refs;
         }
 
         public async Task<ApiResponse<Guid>> Handle(CreateVillaCommand cmd, CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(cmd.OwnerId, cmd.AgentId, cmd.CompanyId, ct, cmd.ParentPropertyId);
+
             var code = await _codeGenerator.GenerateAsync(cmd.CompanyId, "", ct);
             var villa = new VillaProperty
             {
@@ -69,6 +75,7 @@ namespace RealEstate.Application.Features.Properties.Villas.Commands.CreateVilla
                 HasGenerator = cmd.HasGenerator,
                 FurnishedStatus = cmd.FurnishedStatus
             };
+
 
             _villaRepository.Add(villa);
             await _unitOfWork.SaveChangesAsync(ct);

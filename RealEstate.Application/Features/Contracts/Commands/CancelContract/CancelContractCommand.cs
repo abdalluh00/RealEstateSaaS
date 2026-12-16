@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Contracts.Commands.CancelContract
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class CancelContractCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

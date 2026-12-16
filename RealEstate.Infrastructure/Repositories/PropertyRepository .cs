@@ -81,18 +81,29 @@ namespace RealEstate.Infrastructure.Repositories
             int pageSize,
             PropertyStatus? status = null,
             PropertyPurpose? purpose = null,
-            string? city = null,
+            string? city = null, string? search = null,
             CancellationToken ct = default)
         {
+
             var query = _dbSet
                 .AsNoTracking()
                 .Where(x => x.CompanyId == companyId);
+
+            if (!string.IsNullOrWhiteSpace(search))
+                query = query.Where(x =>
+                    x.Title.Contains(search) ||
+                    x.PropertyCode.Contains(search) ||
+                    x.District.Contains(search));
 
             if (status.HasValue)
                 query = query.Where(x => x.PropertyStatus == status.Value);
 
             if (purpose.HasValue)
-                query = query.Where(x => x.Purpose == purpose.Value);
+                query = query.Where(x =>
+                    x.Purpose == purpose.Value ||
+                    (x.Purpose == PropertyPurpose.ForRentAndSale &&
+                     (purpose.Value == PropertyPurpose.ForRent ||
+                      purpose.Value == PropertyPurpose.ForSale)));
 
             if (!string.IsNullOrWhiteSpace(city))
                 query = query.Where(x => x.City == city);

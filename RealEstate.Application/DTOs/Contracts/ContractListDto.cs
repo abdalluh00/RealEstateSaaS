@@ -3,6 +3,8 @@
     public sealed record ContractListDto
     {
         public Guid Id { get; init; }
+        public string ContractTypeKey { get; init; } = string.Empty;
+        public string ContractStatusKey { get; init; } = string.Empty;
         public string ContractNumber { get; init; } = string.Empty;
         public string ContractType { get; init; } = string.Empty;
         public string ContractStatus { get; init; } = string.Empty;

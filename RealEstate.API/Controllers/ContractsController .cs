@@ -8,6 +8,7 @@ using RealEstate.Application.Features.Contracts.Commands.MarkCommissionPaid;
 using RealEstate.Application.Features.Contracts.Commands.RenewContract;
 using RealEstate.Application.Features.Contracts.Queries.GetContractDetail;
 using RealEstate.Application.Features.Contracts.Queries.GetPagedContracts;
+using RealEstate.Application.Features.Contracts.Queries.PreviewPaymentSchedule;
 using RealEstate.Domain.Common.Enums;
 using RealEstate.Shared.Authorization;
 using RealEstate.Shared.Common;
@@ -18,7 +19,7 @@ namespace RealEstate.API.Controllers
 /// </summary>
     [ApiController]
     [Route("api/contracts")]
-    [Authorize(Policy = Policies.AgentAndUp)]
+    [Authorize(Policy = Policies.StaffOnly)]
     [EnableRateLimiting(RateLimitPolicies.General)]
     public class ContractController : ControllerBase
     {
@@ -151,6 +152,16 @@ namespace RealEstate.API.Controllers
             var result = await _mediator.Send(
                 new MarkCommissionPaidCommand { Id = id }, ct);
 
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("preview-schedule")]
+        [Authorize(Policy = Policies.AdminAndUp)]
+        public async Task<IActionResult> PreviewSchedule(
+    [FromBody] PreviewPaymentScheduleQuery query,
+    CancellationToken ct = default)
+        {
+            var result = await _mediator.Send(query, ct);
             return result.Success ? Ok(result) : BadRequest(result);
         }
     }

@@ -3,6 +3,8 @@
     public sealed record AppointmentDetailDto
     {
         public Guid Id { get; init; }
+        public string StatusKey { get; init; } = string.Empty;
+        public string? ResultKey { get; init; }
         public DateTime ScheduledAt { get; init; }
         public DateTime? ActualVisitAt { get; init; }
         public int? DurationMinutes { get; init; }

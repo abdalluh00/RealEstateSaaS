@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Helpers;
 using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.Interfaces;
 using RealEstate.Application.Interfaces.Properties;
@@ -29,41 +30,48 @@ namespace RealEstate.Application.Features.PropertyDocuments.Commands.UploadDocum
             _uow = uow;
         }
 
-        public async Task<ApiResponse<Guid>> Handle(
-            UploadPropertyDocumentCommand cmd,
-            CancellationToken ct)
+        public async Task<ApiResponse<Guid>> Handle(UploadPropertyDocumentCommand cmd, CancellationToken ct)
         {
-            var propertyExists = await _properties.ExistsAsync(
-                cmd.PropertyId, cmd.CompanyId, ct);
-
-            if (!propertyExists)
+            if (!await _properties.ExistsAsync(cmd.PropertyId, cmd.CompanyId, ct))
                 throw new NotFoundException("العقار", cmd.PropertyId);
 
-            var folder = $"properties/{cmd.PropertyId}/documents";
+            var safeName = Path.GetFileName(cmd.File.FileName);
+            if (safeName.Length > 200) safeName = safeName[^200..];
+            var ext = Path.GetExtension(safeName).ToLowerInvariant();
+
+            await using var stream = cmd.File.OpenReadStream();
+            if (!await FileSignature.MatchesAsync(stream, ext, ct))
+                throw new ValidationException("الملف تالف أو نوعه لا يطابق امتداده");
+
             var url = await _storage.SaveAsync(
-                cmd.File.OpenReadStream(),
-                cmd.File.FileName,
-                folder,
-                ct);
+                stream, safeName, $"properties/{cmd.PropertyId}/documents", ct);
 
             var document = new PropertyDocument
             {
                 PropertyId = cmd.PropertyId,
                 CompanyId = cmd.CompanyId,
                 DocumentType = cmd.DocumentType,
-                DocumentName = cmd.DocumentName,
+                DocumentName = cmd.DocumentName.Trim(),
                 FileUrl = url,
-                DocumentNumber = cmd.DocumentNumber,
+                DocumentNumber = string.IsNullOrWhiteSpace(cmd.DocumentNumber) ? null : cmd.DocumentNumber.Trim(),
                 IssueDate = cmd.IssueDate,
                 ExpiryDate = cmd.ExpiryDate,
-                Notes = cmd.Notes,
-                FileName = cmd.File.FileName,
+                Notes = string.IsNullOrWhiteSpace(cmd.Notes) ? null : cmd.Notes.Trim(),
+                FileName = safeName,
                 FileSizeInBytes = cmd.File.Length,
                 MimeType = cmd.File.ContentType
             };
 
-            _documentRepo.Add(document);
-            await _uow.SaveChangesAsync(ct);
+            try
+            {
+                _documentRepo.Add(document);
+                await _uow.SaveChangesAsync(ct);
+            }
+            catch
+            {
+                await _storage.DeleteAsync(url, ct);
+                throw;
+            }
 
             return ApiResponse<Guid>.Ok(document.Id, "تم رفع المستند بنجاح");
         }

@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Contracts;
 using RealEstate.Application.Interfaces;
 using RealEstate.Shared.Common;
@@ -9,9 +10,14 @@ namespace RealEstate.Application.Features.Contracts.Queries.GetPagedContracts
         : IRequestHandler<GetPagedContractsQuery, ApiResponse<PagedResult<ContractListDto>>>
     {
         private readonly IContractRepository _contracts;
-
-        public GetPagedContractsQueryHandler(IContractRepository contracts)
-            => _contracts = contracts;
+        private readonly ITenantService _tenant;
+        public GetPagedContractsQueryHandler(
+            IContractRepository contracts,
+            ITenantService tenant)
+        {
+            _contracts = contracts;
+            _tenant = tenant;
+        }
 
         public async Task<ApiResponse<PagedResult<ContractListDto>>> Handle(
             GetPagedContractsQuery query,
@@ -23,7 +29,7 @@ namespace RealEstate.Application.Features.Contracts.Queries.GetPagedContracts
                 pageSize: query.PageSize,
                 status: query.Status,
                 contractType: query.ContractType,
-                agentId: query.AgentId,
+                agentId: _tenant.IsAgent ? _tenant.UserId : query.AgentId,
                 clientId: query.ClientId,
                 propertyId: query.PropertyId,
                 dateFrom: query.DateFrom,

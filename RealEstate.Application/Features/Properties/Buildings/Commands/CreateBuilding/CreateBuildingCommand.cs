@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Buildings.Commands.CreateBuilding
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class CreateBuildingCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

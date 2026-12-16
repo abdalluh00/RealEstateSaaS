@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Common.Enums;
@@ -12,26 +13,44 @@ namespace RealEstate.Application.Features.Properties.Apartments.Commands.CreateA
          : IRequestHandler<CreateApartmentCommand, ApiResponse<Guid>>
     {
         private readonly IApartmentRepository _apartments;
+        private readonly IUserRepository _users;
+        private readonly IOwnerRepository _owners;
         private readonly IPropertyRepository _properties;
         private readonly IUnitOfWork _uow;
         private readonly IPropertyCodeGenerator _codeGenerator;
 
-        public CreateApartmentCommandHandler(
+        private readonly PropertyReferenceChecker _refs;
+
+        public CreateApartmentCommandHandler(IUserRepository users,
+            PropertyReferenceChecker refs,
+            IOwnerRepository owners,
             IApartmentRepository apartments,
             IPropertyRepository properties,
             IUnitOfWork uow,
             IPropertyCodeGenerator codeGenerator)
         {
+            _refs = refs;
             _apartments = apartments;
             _properties = properties;
             _uow = uow;
             _codeGenerator = codeGenerator;
+            _users = users;
+            _owners = owners;
         }
 
         public async Task<ApiResponse<Guid>> Handle(
             CreateApartmentCommand cmd,
             CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(cmd.OwnerId, cmd.AgentId, cmd.CompanyId, ct);
+            if (cmd.OwnerId.HasValue &&
+    !await _owners.ExistsInCompanyAsync(cmd.OwnerId.Value, cmd.CompanyId, ct))
+                throw new NotFoundException("المالك", cmd.OwnerId.Value);
+
+            if (cmd.AgentId.HasValue &&
+                !await _users.AnyAsync(
+                    u => u.Id == cmd.AgentId.Value && u.CompanyId == cmd.CompanyId, ct))
+                throw new NotFoundException("الوكيل", cmd.AgentId.Value);
             // ── Validate parent exists if provided ────────
             if (cmd.ParentPropertyId.HasValue)
             {

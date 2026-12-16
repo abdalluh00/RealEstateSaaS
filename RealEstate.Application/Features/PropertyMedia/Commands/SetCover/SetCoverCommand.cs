@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.PropertyMedia.Commands.SetCover
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class SetCoverCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

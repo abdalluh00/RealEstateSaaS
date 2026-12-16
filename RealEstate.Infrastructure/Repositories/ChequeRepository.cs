@@ -17,6 +17,20 @@ namespace RealEstate.Infrastructure.Repositories
         {
         }
 
+        // ── Command Retrieval ──────────────────────────────
+
+        public async Task<Cheque?> GetByIdForCommandAsync(
+            Guid id,
+            Guid companyId,
+            CancellationToken ct = default)
+        {
+            return await _dbSet
+                .FirstOrDefaultAsync(
+                    c => c.Id == id &&
+                         c.CompanyId == companyId,
+                    ct);
+        }
+
         // ── Paged List ────────────────────────────────────
         public async Task<PagedResult<ChequeListDto>> GetPagedAsync(
             Guid companyId,
@@ -91,6 +105,8 @@ namespace RealEstate.Infrastructure.Repositories
                     ContractNumber = c.Contract.ContractNumber,
                     BounceReason = c.BounceReason,
                     CreatedAt = c.CreatedAt
+                    
+
                 })
                 .ToListAsync(ct);
 
@@ -105,7 +121,8 @@ namespace RealEstate.Infrastructure.Repositories
                     ChequeOrder = c.ChequeOrder,
 
                     Status = c.Status.ToArabicString(),
-
+                    StatusKey = c.Status.ToString(),
+                    BounceReason = c.BounceReason,
                     DepositedAt = c.DepositedAt,
                     ClearedAt = c.ClearedAt,
                     BouncedAt = c.BouncedAt,
@@ -113,7 +130,6 @@ namespace RealEstate.Infrastructure.Repositories
                     ContractId = c.ContractId,
                     ContractNumber = c.ContractNumber,
 
-                    BounceReason = c.BounceReason,
                     CreatedAt = c.CreatedAt
                 })
                 .ToList();
@@ -179,6 +195,7 @@ namespace RealEstate.Infrastructure.Repositories
                 ChequeOrder = cheque.ChequeOrder,
 
                 Status = cheque.Status.ToArabicString(),
+                StatusKey = cheque.Status.ToString(),
 
                 DepositedAt = cheque.DepositedAt,
                 ClearedAt = cheque.ClearedAt,
@@ -216,6 +233,7 @@ namespace RealEstate.Infrastructure.Repositories
                 {
                     Id = c.Id,
                     ChequeNumber = c.ChequeNumber,
+                    PaymentId = c.PaymentId,
                     BankName = c.BankName,
                     Amount = c.Amount,
                     DueDate = c.DueDate,
@@ -242,7 +260,7 @@ namespace RealEstate.Infrastructure.Repositories
                     ChequeOrder = c.ChequeOrder,
 
                     Status = c.Status.ToArabicString(),
-
+                    PaymentId = c.PaymentId,
                     DepositedAt = c.DepositedAt,
                     ClearedAt = c.ClearedAt,
                     BouncedAt = c.BouncedAt,
@@ -297,7 +315,7 @@ namespace RealEstate.Infrastructure.Repositories
         public decimal Amount { get; init; }
         public DateTime DueDate { get; init; }
         public int ChequeOrder { get; init; }
-
+        public Guid? PaymentId { get; init; }
         public ChequeStatus Status { get; init; }
 
         public DateTime? DepositedAt { get; init; }
@@ -342,4 +360,6 @@ namespace RealEstate.Infrastructure.Repositories
         public DateTime CreatedAt { get; init; }
         public DateTime? UpdatedAt { get; init; }
     }
+
+
 }

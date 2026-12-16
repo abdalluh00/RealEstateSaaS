@@ -20,7 +20,7 @@ namespace RealEstate.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/clients")]
-    [Authorize(Policy = Policies.AgentAndUp)]
+    [Authorize(Policy = Policies.StaffOnly)]
     [EnableRateLimiting(RateLimitPolicies.General)]
     public class ClientController : ControllerBase
     {

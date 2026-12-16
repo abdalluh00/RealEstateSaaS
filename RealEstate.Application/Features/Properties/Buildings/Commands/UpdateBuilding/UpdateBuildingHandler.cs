@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
@@ -12,12 +13,15 @@ namespace RealEstate.Application.Features.Buildings.Commands.UpdateBuilding
     {
         private readonly IBuildingRepository _buildings;
         private readonly IUnitOfWork _uow;
+        private readonly PropertyReferenceChecker _refs;
 
         public UpdateBuildingCommandHandler(
             IBuildingRepository buildings,
+            PropertyReferenceChecker refs,
             IUnitOfWork uow)
         {
             _buildings = buildings;
+            _refs = refs;
             _uow = uow;
         }
 
@@ -25,6 +29,7 @@ namespace RealEstate.Application.Features.Buildings.Commands.UpdateBuilding
             UpdateBuildingCommand cmd,
             CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(cmd.OwnerId, cmd.AgentId, cmd.CompanyId, ct);
             var building = await _buildings.Query()
                 .FirstOrDefaultAsync(x => x.Id == cmd.Id
                                        && x.CompanyId == cmd.CompanyId, ct);

@@ -16,15 +16,15 @@ namespace RealEstate.API.HealthChecks
         {
             try
             {
-                var uploadsPath = Path.Combine(
-                    _env.WebRootPath ??
-                    Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"),
-                    "uploads");
+                // ── Dedicated storage directory ───────────
+                var storagePath = Path.Combine(
+                    _env.ContentRootPath,
+                    "storage");
 
-                // ── Get drive info for uploads path ───────
+                // ── Get drive info for storage path ───────
                 var drive = new DriveInfo(
-                    Path.GetPathRoot(uploadsPath)
-                    ?? Directory.GetCurrentDirectory());
+                    Path.GetPathRoot(storagePath)
+                    ?? _env.ContentRootPath);
 
                 var freeBytes = drive.AvailableFreeSpace;
                 var totalBytes = drive.TotalSize;
@@ -32,10 +32,11 @@ namespace RealEstate.API.HealthChecks
 
                 var data = new Dictionary<string, object>
                 {
-                    { "drive",        drive.Name },
-                    { "freeSpaceGB",  Math.Round(freeBytes / 1024.0 / 1024.0 / 1024.0, 2) },
+                    { "storagePath", storagePath },
+                    { "drive", drive.Name },
+                    { "freeSpaceGB", Math.Round(freeBytes / 1024.0 / 1024.0 / 1024.0, 2) },
                     { "totalSpaceGB", Math.Round(totalBytes / 1024.0 / 1024.0 / 1024.0, 2) },
-                    { "freePercent",  Math.Round(freePercent, 1) }
+                    { "freePercent", Math.Round(freePercent, 1) }
                 };
 
                 // ── Less than 500MB free → Unhealthy ──────

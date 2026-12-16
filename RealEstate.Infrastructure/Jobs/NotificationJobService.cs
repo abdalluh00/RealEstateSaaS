@@ -54,6 +54,10 @@ namespace RealEstate.Infrastructure.Jobs
                 "mark-overdue-payments",
                 () => MarkOverduePaymentsAsync(),
                 "0 1 * * *");
+            RecurringJob.AddOrUpdate(
+                "expire-contracts",
+                () => ExpireContractsAsync(),
+                "30 1 * * *");
 
             _logger.LogInformation("Background jobs scheduled successfully");
         }
@@ -163,6 +167,45 @@ namespace RealEstate.Infrastructure.Jobs
             _logger.LogInformation("Marked {Count} payments as Overdue", count);
         }
 
+        // 5 — تحديث العقود المنتهية    
+        public async Task ExpireContractsAsync()
+        {
+            var cutoff = DateTime.UtcNow.AddDays(-1);
+
+            var expired = await _context.Contracts
+                .Where(c => c.ContractStatus == ContractStatus.Active
+                         && c.ContractType == ContractType.Rent
+                         && c.EndDate != null
+                         && c.EndDate < cutoff)
+                .ToListAsync();
+
+            if (expired.Count == 0) return;
+
+            var expiredIds = expired.Select(c => c.Id).ToList();
+            var propertyIds = expired.Select(c => c.PropertyId).Distinct().ToList();
+
+            // a property that still has another active contract must stay rented
+            var stillLeased = await _context.Contracts
+                .Where(c => propertyIds.Contains(c.PropertyId)
+                         && c.ContractStatus == ContractStatus.Active
+                         && !expiredIds.Contains(c.Id))
+                .Select(c => c.PropertyId)
+                .Distinct()
+                .ToListAsync();
+
+            var properties = await _context.Properties
+                .Where(p => propertyIds.Contains(p.Id) && p.PropertyStatus == PropertyStatus.Rented)
+                .ToListAsync();
+
+            foreach (var c in expired) c.ContractStatus = ContractStatus.Expired;
+
+            foreach (var p in properties)
+                if (!stillLeased.Contains(p.Id))
+                    p.PropertyStatus = PropertyStatus.Available;
+
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Expired {Count} contracts", expired.Count);
+        }
 
     }
 }

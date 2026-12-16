@@ -20,7 +20,8 @@ namespace RealEstate.Infrastructure.Repositories
             var year = DateTime.UtcNow.Year;
 
             var count = await _context.Properties
-                .CountAsync(x => x.CompanyId == companyId, ct);
+                 .IgnoreQueryFilters()
+                 .CountAsync(x => x.CompanyId == companyId, ct);
 
             // PROP-2024-0001
             return $"{shortCode}-{year}-{(count + 1):D4}";

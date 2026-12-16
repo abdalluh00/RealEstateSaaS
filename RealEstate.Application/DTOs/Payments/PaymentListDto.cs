@@ -3,6 +3,7 @@
     public sealed record PaymentListDto
     {
         public Guid Id { get; init; }
+        public string PaymentStatusKey { get; init; } = string.Empty;
         public int PaymentNumber { get; init; }
         public decimal Amount { get; init; }
         public DateTime DueDate { get; init; }

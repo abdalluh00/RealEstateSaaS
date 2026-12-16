@@ -8,7 +8,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.PropertyDocuments.Commands.UploadDocument
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class UploadPropertyDocumentCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

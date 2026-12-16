@@ -8,7 +8,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Maintenance.Commands.UploadMaintenanceMedia
 {
-    [Authorize(Roles = $"{Roles.Agent},{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Agent},{Roles.Admin},{Roles.Owner}")]
     public sealed class UploadMaintenanceMediaCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {
@@ -16,8 +16,7 @@ namespace RealEstate.Application.Features.Maintenance.Commands.UploadMaintenance
         public Guid MaintenanceRequestId { get; init; }
         public IFormFile File { get; init; } = null!;
         public MediaStage Stage { get; init; } = MediaStage.Before;
-        public UploadedByType UploadedByType { get; init; }
-        public Guid UploadedById { get; init; }
+        
         public void SetCompanyId(Guid companyId) => CompanyId = companyId;
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using RealEstate.Shared.Common;
 using RealEstate.Shared.Common.Exceptions;
 using RealEstate.Domain.Common.Enums;
+using RealEstate.Application.Common.Services;
 namespace RealEstate.Application.Features.Properties.Apartments.Commands.UpdateApartment
 {
     public sealed class UpdateApartmentCommandHandler
@@ -12,12 +13,14 @@ namespace RealEstate.Application.Features.Properties.Apartments.Commands.UpdateA
     {
         private readonly IApartmentRepository _apartments;
         private readonly IUnitOfWork _uow;
-
+        private readonly PropertyReferenceChecker _refs;
         public UpdateApartmentCommandHandler(
             IApartmentRepository apartments,
-            IUnitOfWork uow)
+            IUnitOfWork uow,
+            PropertyReferenceChecker refs)
         {
             _apartments = apartments;
+            _refs = refs;
             _uow = uow;
         }
 
@@ -25,6 +28,8 @@ namespace RealEstate.Application.Features.Properties.Apartments.Commands.UpdateA
             UpdateApartmentCommand cmd,
             CancellationToken ct)
         {
+            await _refs.EnsureValidAsync(cmd.OwnerId, cmd.AgentId, cmd.CompanyId, ct);
+
             // ── Load tracked entity via Query() ───────────
             var apartment = await _apartments.Query()
                 .FirstOrDefaultAsync(x => x.Id == cmd.Id

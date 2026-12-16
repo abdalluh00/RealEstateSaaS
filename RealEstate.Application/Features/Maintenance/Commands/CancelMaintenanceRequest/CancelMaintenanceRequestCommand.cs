@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Maintenance.Commands.CancelMaintenanceRequest
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class CancelMaintenanceRequestCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

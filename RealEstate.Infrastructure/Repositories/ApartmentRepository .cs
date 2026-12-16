@@ -149,31 +149,37 @@ namespace RealEstate.Infrastructure.Repositories.Properties
                                 ? a.FurnishedStatus.Value.ToArabicString()
                               : null,
 
-                    // ── Media (ordered, no extra roundtrip) ──
                     Media = a.Media
-                        .OrderBy(m => m.SortOrder)
-                        .Select(m => new PropertyMediaDto
-                        {
-                            Id = m.Id,
-                            MediaUrl = m.MediaUrl,
-                            MediaType = m.MediaType.ToString(),
-                            IsCover = m.IsCover,
-                            SortOrder = m.SortOrder
-                        })
-                        .ToList(),
-
-                    // ── Documents ─────────────────────────
-                    Documents = a.Documents
-                        .Select(d => new PropertyDocumentDto
-                        {
-                            Id = d.Id,
-                            DocumentType = d.DocumentType.ToString(),
-                            DocumentName = d.DocumentName,
-                            FileUrl = d.FileUrl,
-                            ExpiryDate = d.ExpiryDate
-                        })
-                        .ToList()
-                })
+                   .OrderByDescending(m => m.IsCover).ThenBy(m => m.SortOrder).ThenBy(m => m.CreatedAt)
+                   .Select(m => new PropertyMediaDto
+                   {
+                       Id = m.Id,
+                       MediaUrl = m.MediaUrl,
+                       MediaType = m.MediaType.ToString(),
+                       Title = m.Title,
+                       Description = m.Description,
+                       IsCover = m.IsCover,
+                       SortOrder = m.SortOrder,
+                       FileName = m.FileName,
+                       FileSizeInBytes = m.FileSizeInBytes
+                   }).ToList(),
+                   
+                                   Documents = a.Documents
+                   .OrderByDescending(d => d.CreatedAt)
+                   .Select(d => new PropertyDocumentDto
+                   {
+                       Id = d.Id,
+                       DocumentType = d.DocumentType.ToString(),
+                       DocumentName = d.DocumentName,
+                       FileUrl = d.FileUrl,
+                       DocumentNumber = d.DocumentNumber,
+                       IssueDate = d.IssueDate,
+                       ExpiryDate = d.ExpiryDate,
+                       FileName = d.FileName,
+                       FileSizeInBytes = d.FileSizeInBytes,
+                       Notes = d.Notes
+                   }).ToList()
+                               })
                 .FirstOrDefaultAsync(ct);
 
         // ── Validation ────────────────────────────────────

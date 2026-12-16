@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
@@ -15,20 +16,24 @@ namespace RealEstate.Application.Features.Properties.Villas.Commands.UpdateVilla
     {
         private readonly IVillaRepository _villaRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly PropertyReferenceChecker _refs;
 
         public UpdateVillaCommandHandler(
+            PropertyReferenceChecker refs,
             IVillaRepository villaRepository,
             
             IUnitOfWork unitOfWork)
         {
             _villaRepository = villaRepository;
+            _refs = refs;
            
             _unitOfWork = unitOfWork;
         }
 
         public async Task<ApiResponse<bool>> Handle(UpdateVillaCommand request, CancellationToken ct)
         {
-           var entity = await _villaRepository.Query().FirstOrDefaultAsync(x => x.Id == request.Id 
+            await _refs.EnsureValidAsync(request.OwnerId, request.AgentId, request.CompanyId, ct, request.ParentPropertyId);
+            var entity = await _villaRepository.Query().FirstOrDefaultAsync(x => x.Id == request.Id 
            && x.CompanyId == request.CompanyId);
 
            if(entity == null)

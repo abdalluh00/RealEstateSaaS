@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.PropertyMedia.Commands.UploadMedia
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class UploadPropertyMediaCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

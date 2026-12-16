@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Appointments.Commands.CreateAppointment
 {
-    [Authorize(Roles = $"{Roles.Agent}")]
+    [Authorize(Roles = $"{Roles.Agent},{Roles.Admin},{Roles.Owner}")]
     public sealed class CreateAppointmentCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

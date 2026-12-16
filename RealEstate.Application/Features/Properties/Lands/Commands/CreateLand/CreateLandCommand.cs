@@ -7,7 +7,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.Lands.Commands.CreateLand
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class CreateLandCommand
         : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
     {

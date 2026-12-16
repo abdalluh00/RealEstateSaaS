@@ -13,6 +13,7 @@ namespace RealEstate.Application.Features.Appointments.Queries.GetPagedAppointme
         public Guid? AgentId { get; init; }
         public Guid? ClientId { get; init; }
         public Guid? PropertyId { get; init; }
+        public bool Ascending { get; init; }
         public AppointmentStatus? Status { get; init; }
         public DateTime? From { get; init; }
         public DateTime? To { get; init; }

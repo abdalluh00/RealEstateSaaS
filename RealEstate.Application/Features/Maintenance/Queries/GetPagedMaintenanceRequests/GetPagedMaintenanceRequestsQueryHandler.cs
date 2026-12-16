@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.DTOs.Maintenance;
 using RealEstate.Application.Interfaces;
 using RealEstate.Shared.Common;
@@ -10,9 +11,12 @@ namespace RealEstate.Application.Features.Maintenance.Queries.GetPagedMaintenanc
             ApiResponse<PagedResult<MaintenanceListDto>>>
     {
         private readonly IMaintenanceRepository _maintenance;
-
-        public GetPagedMaintenanceRequestsQueryHandler(IMaintenanceRepository maintenance)
-            => _maintenance = maintenance;
+        private readonly ITenantService _tenant;
+        public GetPagedMaintenanceRequestsQueryHandler(IMaintenanceRepository maintenance, ITenantService tenant)
+        {
+            _maintenance = maintenance;
+            _tenant = tenant;
+        }
 
         public async Task<ApiResponse<PagedResult<MaintenanceListDto>>> Handle(
             GetPagedMaintenanceRequestsQuery query,
@@ -29,6 +33,7 @@ namespace RealEstate.Application.Features.Maintenance.Queries.GetPagedMaintenanc
                 assignedToId: query.AssignedToId,
                 dateFrom: query.DateFrom,
                 dateTo: query.DateTo,
+                clientsOfAgent: _tenant.IsAgent ? _tenant.UserId : null,
                 ct: ct);
 
             return ApiResponse<PagedResult<MaintenanceListDto>>.Ok(result);

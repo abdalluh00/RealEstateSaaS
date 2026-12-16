@@ -42,7 +42,7 @@ namespace RealEstate.Infrastructure.Persistence
         // ── Maintenance ───────────────────────────────────
         public DbSet<MaintenanceRequest> MaintenanceRequests => Set<MaintenanceRequest>();
         public DbSet<MaintenanceMedia> MaintenanceMedias => Set<MaintenanceMedia>();
-
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);

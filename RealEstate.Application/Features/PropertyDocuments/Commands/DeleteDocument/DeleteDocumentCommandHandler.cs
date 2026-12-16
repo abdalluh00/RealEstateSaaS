@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.Interfaces;
 using RealEstate.Domain.Interfaces;
@@ -34,10 +35,11 @@ namespace RealEstate.Application.Features.PropertyDocuments.Commands.DeleteDocum
             if (document is null || document.PropertyId != cmd.PropertyId)
                 throw new NotFoundException("المستند", cmd.DocumentId);
 
-            await _storage.DeleteAsync(document.FileUrl, ct);
+            var url = document.FileUrl;
 
             _documentRepo.HardDelete(document);
             await _uow.SaveChangesAsync(ct);
+            await _storage.DeleteAsync(url, ct);
 
             return ApiResponse<bool>.Ok(true, "تم حذف المستند بنجاح");
         }

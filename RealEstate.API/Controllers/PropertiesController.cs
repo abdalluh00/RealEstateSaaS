@@ -30,6 +30,7 @@ namespace RealEstate.API.Controllers
             [FromQuery] PropertyStatus? status = null,
             [FromQuery] PropertyPurpose? purpose = null,
             [FromQuery] string? city = null,
+            [FromQuery] string? search = null,
             CancellationToken ct = default)
         {
             var result = await _mediator.Send(new GetPagedPropertiesQuery
@@ -38,7 +39,8 @@ namespace RealEstate.API.Controllers
                 PageSize = pageSize,
                 Status = status,
                 Purpose = purpose,
-                City = city
+                City = city,
+                Search = search
             }, ct);
 
             return result.Success ? Ok(result) : BadRequest(result);

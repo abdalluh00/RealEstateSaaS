@@ -1,0 +1,14 @@
+﻿# Uploaded files and local storage
+storage/
+
+# Application logs
+logs/
+**/logs/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local configuration
+appsettings.*.local.json

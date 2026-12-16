@@ -1,5 +1,7 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Interfaces;
 using RealEstate.Application.Interfaces;
+using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
 using RealEstate.Shared.Common.Exceptions;
@@ -12,15 +14,18 @@ namespace RealEstate.Application.Features.Auth.Commands.ResetPassword
         private readonly IUserRepository _users;
         private readonly IUnitOfWork _uow;
         private readonly IWhatsAppService _whatsApp;
+        private readonly IAuditLogger _audit;
 
         public ResetPasswordCommandHandler(
             IUserRepository users,
             IUnitOfWork uow,
-            IWhatsAppService whatsApp)
+            IWhatsAppService whatsApp,
+            IAuditLogger audit)
         {
             _users = users;
             _uow = uow;
             _whatsApp = whatsApp;
+            _audit = audit;
         }
 
         public async Task<ApiResponse<bool>> Handle(
@@ -50,6 +55,8 @@ namespace RealEstate.Application.Features.Auth.Commands.ResetPassword
                 {token}
                 صالح لمدة ساعة واحدة فقط.
                 """);
+            await _audit.LogAsync(new AuditEntry("PasswordResetRequested", AuditOutcome.Succeeded)
+            { CompanyId = user.CompanyId, UserId = user.Id, UserRole = user.Role.ToString() });
 
             return ApiResponse<bool>.Ok(true,
                 "إذا كان البريد مسجلاً سيصلك رمز إعادة التعيين");

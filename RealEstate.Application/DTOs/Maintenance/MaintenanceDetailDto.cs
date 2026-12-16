@@ -3,6 +3,9 @@
     public sealed record MaintenanceDetailDto
     {
         public Guid Id { get; init; }
+        public string CategoryKey { get; init; } = string.Empty;
+        public string PriorityKey { get; init; } = string.Empty;
+        public string StatusKey { get; init; } = string.Empty;
         public string RequestNumber { get; init; } = string.Empty;
         public string Title { get; init; } = string.Empty;
         public string? Description { get; init; }

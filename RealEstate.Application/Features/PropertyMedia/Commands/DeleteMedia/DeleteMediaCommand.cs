@@ -6,7 +6,7 @@ using RealEstate.Shared.Common;
 
 namespace RealEstate.Application.Features.PropertyMedia.Commands.DeleteMedia
 {
-    [Authorize(Roles = $"{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
     public sealed class DeleteMediaCommand
         : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {

@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using RealEstate.Application.Interfaces;
+using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
 using RealEstate.Shared.Common.Exceptions;
@@ -29,6 +30,9 @@ namespace RealEstate.Application.Features.PropertyMedia.Commands.SetCover
 
             if (media is null || media.PropertyId != cmd.PropertyId)
                 throw new NotFoundException("الصورة", cmd.MediaId);
+
+            if (media.MediaType != MediaType.Image)
+                throw new ConflictException("صورة الغلاف يجب أن تكون صورة وليست فيديو");
 
             // ── Clear existing cover ──────────────────────
             await _mediaRepo.ClearCoverAsync(cmd.PropertyId, ct);

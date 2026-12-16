@@ -11,6 +11,9 @@ namespace RealEstate.Domain.Entities
         public string Phone { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;
 
+        public int FailedLoginAttempts { get; set; } = 0;
+        public DateTime? LockedUntil { get; set; }
+
         // ── Role ──────────────────────────────────────────
         public UserRole Role { get; set; }
         // Admin, Agent, Viewer

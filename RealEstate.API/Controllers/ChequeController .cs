@@ -7,6 +7,7 @@ using RealEstate.Application.Features.Cheques.Commands.CancelCheque;
 using RealEstate.Application.Features.Cheques.Commands.ClearCheque;
 using RealEstate.Application.Features.Cheques.Commands.CreateCheque;
 using RealEstate.Application.Features.Cheques.Commands.DepositCheque;
+using RealEstate.Application.Features.Cheques.Commands.ReplaceCheque;
 using RealEstate.Application.Features.Cheques.Commands.UpdateCheque;
 using RealEstate.Application.Features.Cheques.Queries.GetChequeDetail;
 using RealEstate.Application.Features.Cheques.Queries.GetContractCheques;
@@ -25,7 +26,7 @@ namespace RealEstate.Api.Controllers
 /// </remarks>
     [ApiController]
     [Route("api/cheques")]
-    [Authorize(Policy = Policies.AgentAndUp)]
+    [Authorize(Policy = Policies.AdminAndUp)]
     [EnableRateLimiting(RateLimitPolicies.General)]
     public class ChequeController : ControllerBase
     {
@@ -120,7 +121,7 @@ namespace RealEstate.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]
         [ProducesResponseType(typeof(ApiResponse<object>), 409)]
         public async Task<IActionResult> Create(
-            [FromBody] CreateChequeCommand cmd,
+            [FromBody] AddChequeCommand cmd,
             CancellationToken ct = default)
         {
             var result = await _mediator.Send(cmd, ct);
@@ -270,22 +271,24 @@ namespace RealEstate.Api.Controllers
                 : BadRequest(result);
         }
 
-        ///// <summary>
-        ///// استبدال شيك مرتجع بشيك جديد
-        ///// </summary>
-        ///// <remarks>
-        ///// ينشئ شيكاً بديلاً بنفس المبلغ وترتيب الشيك الأصلي.
-        ///// الشيك القديم يُحتفظ به للسجل مع ربطه بالشيك الجديد عبر ReplacedByChequeId.
-        /////
-        ///// **شرط:** يمكن استبدال الشيكات المرتجعة فقط، ولا يمكن استبدال شيك مرة ثانية.
-        ///// </remarks>
-        //[HttpPost("{id:guid}/replace")]
-        //[ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
-        //[ProducesResponseType(typeof(ApiResponse<object>), 409)]
-        //public async Task<IActionResult> Replace(
-        //    Guid id,
-        //    [FromBody] ReplaceChequeCommand cmd,
-        //    CancellationToken ct = default)
-        //{ }
+        /// <summary>
+        /// استبدال شيك مرتجع بشيك جديد
+        /// </summary>
+        /// <remarks>
+        /// ينشئ شيكاً بديلاً بنفس المبلغ وترتيب الشيك الأصلي.
+        /// الشيك القديم يُحتفظ به للسجل مع ربطه بالشيك الجديد عبر ReplacedByChequeId.
+        ///
+        /// **شرط:** يمكن استبدال الشيكات المرتجعة فقط، ولا يمكن استبدال شيك مرة ثانية.
+        /// </remarks>
+        [HttpPost("{id:guid}/replace")]
+        [Authorize(Policy = Policies.AdminAndUp)]
+        public async Task<IActionResult> Replace(
+     Guid id,
+     [FromBody] ReplaceChequeCommand cmd,
+     CancellationToken ct = default)
+        {
+            var result = await _mediator.Send(cmd, ct);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
     }
 }

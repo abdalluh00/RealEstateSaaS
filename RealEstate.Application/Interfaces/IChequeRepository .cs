@@ -42,5 +42,10 @@ namespace RealEstate.Application.Interfaces
             Guid companyId,
             Guid? excludeChequeId = null,
             CancellationToken ct = default);
+
+        Task<Cheque?> GetByIdForCommandAsync(
+    Guid id,
+    Guid companyId,
+    CancellationToken ct = default);
     }
 }

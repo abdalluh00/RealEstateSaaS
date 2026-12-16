@@ -11,5 +11,9 @@
         Task DeleteAsync(
             string fileUrl,
             CancellationToken ct = default);
+
+        Stream? OpenRead(string pathOrUrl);
+
+
     }
 }

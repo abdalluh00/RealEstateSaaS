@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Common.Enums;
 using RealEstate.Domain.Interfaces;
@@ -12,20 +13,20 @@ namespace RealEstate.Application.Features.Properties.Warehouses.Commands.UpdateW
     {
         private readonly IWarehouseRepository _warehouseRepository;
         private readonly IUnitOfWork _unitOfWork;
-
+        private readonly PropertyReferenceChecker _refs;
         public UpdateWarehouseCommandHandler(
             IWarehouseRepository warehouseRepository,
-          
+            PropertyReferenceChecker refs,
             IUnitOfWork unitOfWork)
         {
             _warehouseRepository = warehouseRepository;
-           
+            _refs = refs;
             _unitOfWork = unitOfWork;
         }
 
         public async Task<ApiResponse<bool>> Handle(UpdateWarehouseCommand request, CancellationToken ct)
         {
-           
+            await _refs.EnsureValidAsync(request.OwnerId, request.AgentId, request.CompanyId, ct);
 
            var  warehouse = await _warehouseRepository.Query().FirstOrDefaultAsync(x=> x.Id == request.Id && request.CompanyId == x.CompanyId , ct);
            

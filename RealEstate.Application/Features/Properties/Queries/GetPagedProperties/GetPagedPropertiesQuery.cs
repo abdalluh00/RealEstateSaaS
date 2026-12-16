@@ -15,6 +15,7 @@ namespace RealEstate.Application.Features.Properties.Queries.GetPagedProperties
         public Guid CompanyId { get; private set; }
 
         // ── Filters ───────────────────────────────────────
+        public string? Search { get; init; }
         public PropertyStatus? Status { get; init; }
         public PropertyPurpose? Purpose { get; init; }
         public string? City { get; init; }

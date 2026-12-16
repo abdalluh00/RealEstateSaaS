@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using RealEstate.Application.Common.Services;
 using RealEstate.Application.Interfaces.Properties;
 using RealEstate.Domain.Entities.Properties;
 using RealEstate.Domain.Interfaces;
@@ -9,19 +10,21 @@ namespace RealEstate.Application.Features.Properties.Offices.Commands.CreateOffi
     public class CreateOfficeHandler : IRequestHandler<CreateOfficeCommand, ApiResponse<Guid>>
     {
         private readonly IOfficeRepository _officeRepository;
+        private readonly PropertyReferenceChecker _refs;
         private readonly IUnitOfWork _unitOfWork;
 
-        public CreateOfficeHandler(
+        public CreateOfficeHandler(PropertyReferenceChecker refs,
             IOfficeRepository officeRepository,
             IUnitOfWork unitOfWork)
         {
             _officeRepository = officeRepository;
             _unitOfWork = unitOfWork;
+            _refs = refs;
         }
 
         public async Task<ApiResponse<Guid>> Handle(CreateOfficeCommand request, CancellationToken ct)
         {
-          
+            await _refs.EnsureValidAsync(request.OwnerId, request.AgentId, request.CompanyId, ct, request.ParentPropertyId);
 
             var office = new OfficeProperty
             {
@@ -68,8 +71,8 @@ namespace RealEstate.Application.Features.Properties.Offices.Commands.CreateOffi
                 HasCentralAC = request.CentralAC,
                 HasReceptionArea = request.ReceptionArea
             };
-
-             _officeRepository.Add(office);
+            
+            _officeRepository.Add(office);
             await _unitOfWork.SaveChangesAsync(ct);
 
             return ApiResponse<Guid>.Ok(office.Id, "تم إنشاء المكتب بنجاح");
