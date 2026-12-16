@@ -236,6 +236,6 @@ The same pattern exists for the `pro` and `business` companies.
 
 ## Author
 
-**Jad** · [email] · [LinkedIn]
+**ABDALLUH** · [email] · [LinkedIn]
 
-© 2026 Jad. All rights reserved. This repository is shared for evaluation purposes only. Please don't copy, redistribute or reuse the code without permission.
+© 2026 ABDALLUH. All rights reserved. This repository is shared for evaluation purposes only. Please don't copy, redistribute or reuse the code without permission.
