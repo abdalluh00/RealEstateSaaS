@@ -21,21 +21,14 @@ export const authService = {
         return response.data
     },
 
-    acceptInvitation: async (data: {
-        token: string
-        password: string
-        confirmPassword: string
-    }) => {
-        const response = await api.post<ApiResponse<LoginResponse>>(
-            '/api/auth/accept-invitation', data)
-        return response.data
-    },
+    acceptInvitation: async (data: { token: string; password: string; confirmPassword: string }) =>
+    (await api.post<ApiResponse<unknown>>('/api/auth/accept-invitation', data)).data,
 
-    resetPassword: async (email: string) => {
-        const response = await api.post<ApiResponse<boolean>>(
-            '/api/auth/reset-password', { email })
-        return response.data
-    },
+    requestPasswordReset: async (email: string) =>
+    (await api.post<ApiResponse<unknown>>('/api/auth/reset-password', { email })).data,
+
+    resetPassword: async (data: { token: string; newPassword: string; confirmPassword: string }) =>
+    (await api.post<ApiResponse<unknown>>('/api/auth/change-password', data)).data,
 
     changePassword: async (data: {
         token: string
@@ -45,5 +38,5 @@ export const authService = {
         const response = await api.post<ApiResponse<boolean>>(
             '/api/auth/change-password', data)
         return response.data
-    }
+    },
 }

@@ -43,5 +43,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
     UploadPropertyDocument: 'رفع مستند عقار', DeleteMedia: 'حذف صورة', DeleteDocument: 'حذف مستند',
 
     InviteUser: 'دعوة مستخدم', UpdateUser: 'تعديل مستخدم', DeactivateUser: 'تعطيل مستخدم',
-    UpdateCompany: 'تعديل بيانات الشركة'
+    UpdateCompany: 'تعديل بيانات الشركة',
+    ResendInvitation: 'إعادة إرسال دعوة',
+    SetUserActive:    'تفعيل أو تعطيل مستخدم',
+    UnlockUser:       'فك قفل حساب',
+
 }
