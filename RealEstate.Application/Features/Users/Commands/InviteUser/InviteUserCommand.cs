@@ -8,8 +8,7 @@ using RealEstate.Shared.Common;
 namespace RealEstate.Application.Features.Users.Commands.InviteUser
 {
     [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
-    public sealed class InviteUserCommand
-        : IRequest<ApiResponse<Guid>>, IAutoTenantRequest
+    public sealed class InviteUserCommand : IRequest<ApiResponse<InviteResultDto>>, IAutoTenantRequest
     {
         public Guid CompanyId { get; private set; }
         public string FullName { get; init; } = string.Empty;

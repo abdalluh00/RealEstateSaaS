@@ -23,6 +23,7 @@ namespace RealEstate.Application.Features.Users.Queries.GetPagedUsers
                 pageSize: query.PageSize,
                 role: query.Role,
                 isActive: query.IsActive,
+                search: query.Search,
                 ct: ct);
 
             return ApiResponse<PagedResult<UserListDto>>.Ok(result);

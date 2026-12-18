@@ -12,5 +12,7 @@
         public bool IsInvitationAccepted { get; init; }
         public DateTime? LastLoginAt { get; init; }
         public DateTime CreatedAt { get; init; }
+        public bool InvitationExpired { get; init; }
+        public bool IsLocked { get; init; }
     }
 }

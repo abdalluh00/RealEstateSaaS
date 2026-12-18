@@ -15,5 +15,6 @@ namespace RealEstate.Application.Features.Users.Queries.GetPagedUsers
         public int Page { get; init; } = 1;
         public int PageSize { get; init; } = 10;
         public void SetCompanyId(Guid companyId) => CompanyId = companyId;
+        public string? Search { get; set; }
     }
 }

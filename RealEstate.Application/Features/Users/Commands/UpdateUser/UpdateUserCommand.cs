@@ -8,8 +8,7 @@ using RealEstate.Shared.Common;
 namespace RealEstate.Application.Features.Users.Commands.UpdateUser
 {
     [Authorize(Roles = $"{Roles.Admin},{Roles.Owner}")]
-    public sealed class UpdateUserCommand
-        : IRequest<ApiResponse<bool>>, IAutoTenantRequest
+    public sealed class UpdateUserCommand : IRequest<ApiResponse<bool>>, IAutoTenantRequest
     {
         public Guid Id { get; init; }
         public Guid CompanyId { get; private set; }

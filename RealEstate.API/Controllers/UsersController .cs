@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using RealEstate.Application.Features.Users.Commands.DeactivateUser;
 using RealEstate.Application.Features.Users.Commands.InviteUser;
+using RealEstate.Application.Features.Users.Commands.ResendInvitation;
+using RealEstate.Application.Features.Users.Commands.UnlockUser;
 using RealEstate.Application.Features.Users.Commands.UpdateUser;
 using RealEstate.Application.Features.Users.Queries.GetPagedUsers;
 using RealEstate.Domain.Common.Enums;
@@ -36,6 +38,8 @@ namespace RealEstate.API.Controllers
             [FromQuery] int pageSize = 10,
             [FromQuery] UserRole? role = null,
             [FromQuery] bool? isActive = null,
+            [FromQuery] string? search = null,
+
             CancellationToken ct = default)
         {
             var result = await _mediator.Send(new GetPagedUsersQuery
@@ -43,7 +47,8 @@ namespace RealEstate.API.Controllers
                 Page = page,
                 PageSize = pageSize,
                 Role = role,
-                IsActive = isActive
+                IsActive = isActive,
+                Search = search
             }, ct);
 
             return result.Success ? Ok(result) : BadRequest(result);
@@ -55,13 +60,9 @@ namespace RealEstate.API.Controllers
         [HttpPost("invite")]
         [ProducesResponseType(typeof(ApiResponse<object>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]
-        public async Task<IActionResult> Invite(
-            [FromBody] InviteUserCommand cmd,
-            CancellationToken ct = default)
-        {
-            var result = await _mediator.Send(cmd, ct);
-            return result.Success ? Ok(result) : BadRequest(result);
-        }
+        public async Task<IActionResult> Invite([FromBody] InviteUserCommand cmd, CancellationToken ct = default)
+        { var r = await _mediator.Send(cmd, ct); return r.Success ? Ok(r) : BadRequest(r); }
+
 
         /// <summary>
         /// تحديث بيانات مستخدم محدد.
@@ -69,28 +70,33 @@ namespace RealEstate.API.Controllers
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(ApiResponse<object>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]
-        public async Task<IActionResult> Update(
-            Guid id,
-            [FromBody] UpdateUserCommand cmd,
-            CancellationToken ct = default)
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserCommand cmd, CancellationToken ct = default)
         {
-            var result = await _mediator.Send(cmd, ct);
-            return result.Success ? Ok(result) : BadRequest(result);
+            if (cmd.Id != id) return BadRequest(ApiResponse<object>.Fail("معرف المستخدم غير متطابق"));
+            var r = await _mediator.Send(cmd, ct); return r.Success ? Ok(r) : BadRequest(r);
         }
+
+
+       
+
+        [HttpPost("{id:guid}/resend-invitation")]
+        public async Task<IActionResult> ResendInvitation(Guid id, CancellationToken ct = default)
+        { var r = await _mediator.Send(new ResendInvitationCommand { Id = id }, ct); return r.Success ? Ok(r) : BadRequest(r); }
 
         /// <summary>
         /// إلغاء تفعيل مستخدم محدد.
         /// </summary>
-        [HttpPatch("{id:guid}/deactivate")]
+        [HttpPatch("{id:guid}/active")]
         [ProducesResponseType(typeof(ApiResponse<object>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]
-        public async Task<IActionResult> Deactivate(
-            Guid id, CancellationToken ct = default)
+        public async Task<IActionResult> SetActive(Guid id, [FromBody] SetUserActiveCommand cmd, CancellationToken ct = default)
         {
-            var result = await _mediator.Send(
-                new DeactivateUserCommand { Id = id }, ct);
-
-            return result.Success ? Ok(result) : BadRequest(result);
+            if (cmd.Id != id) return BadRequest(ApiResponse<object>.Fail("معرف المستخدم غير متطابق"));
+            var r = await _mediator.Send(cmd, ct); return r.Success ? Ok(r) : BadRequest(r);
         }
+
+        [HttpPatch("{id:guid}/unlock")]
+        public async Task<IActionResult> Unlock(Guid id, CancellationToken ct = default)
+        { var r = await _mediator.Send(new UnlockUserCommand { Id = id }, ct); return r.Success ? Ok(r) : BadRequest(r); }
     }
 }

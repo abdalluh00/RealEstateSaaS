@@ -35,6 +35,7 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
         // reach settings that Program.cs reads eagerly while it registers services.
         Set("ConnectionStrings__DefaultConnection", Connection);
         Set("Storage__RootPath", StorageRoot);
+        Set("Frontend__BaseUrl", "http://localhost:3000");
         foreach (var limit in new[]
         {
             "General", "Auth__Login", "Auth__ResetPassword", "Auth__ChangePassword", "Auth__AcceptInvitation"

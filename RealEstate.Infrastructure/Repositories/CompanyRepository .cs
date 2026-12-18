@@ -22,7 +22,7 @@ namespace RealEstate.Infrastructure.Repositories
                     Id = c.Id,
                     Name = c.Name,
                     Logo = c.Logo,
-                    Address = c.Address,
+                    Address = c.Address ?? "",
                     Phone = c.Phone,
                     SubscriptionPlan = c.SubscriptionPlan.ToArabicString(),
                     SubscriptionExpiry = c.SubscriptionExpiry,

@@ -17,6 +17,8 @@
             if (string.IsNullOrWhiteSpace(config.GetConnectionString("DefaultConnection")))
                 problems.Add("ConnectionStrings:DefaultConnection is missing");
 
+           
+
             // only a real deployment needs real Twilio credentials and a CORS allow-list
             if (!env.IsDevelopment() && !env.IsEnvironment("Testing"))
             {
@@ -26,6 +28,9 @@
 
                 if ((config.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? []).Length == 0)
                     problems.Add("Cors:AllowedOrigins must list the frontend origin");
+
+                if (string.IsNullOrWhiteSpace(config["Frontend:BaseUrl"]))
+                    problems.Add("Frontend:BaseUrl must be the public URL of the web app (it is used in invitation links)");
             }
 
             if (problems.Count > 0)

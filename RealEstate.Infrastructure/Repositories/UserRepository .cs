@@ -13,10 +13,11 @@ namespace RealEstate.Infrastructure.Repositories
     public class UserRepository : GenericRepository<User>, IUserRepository
     {
         public UserRepository(AppDbContext context) : base(context) { }
-
-        private static readonly Expression<Func<User, UserListDto>> ToListDto =
+       
+        private static  Expression<Func<User, UserListDto>> ToListDto(DateTime now) =>
             u => new UserListDto
             {
+              
                 Id = u.Id,
                 FullName = u.FullName,
                 Email = u.Email,
@@ -25,19 +26,24 @@ namespace RealEstate.Infrastructure.Repositories
                 RoleKey = u.Role.ToString(),
                 IsActive = u.IsActive,
                 IsInvitationAccepted = u.IsInvitationAccepted,
+                InvitationExpired = !u.IsInvitationAccepted && u.InvitationExpiry < now,
+                IsLocked = u.LockedUntil > now,
                 LastLoginAt = u.LastLoginAt,
                 CreatedAt = u.CreatedAt
             };
 
         // ── Paged ─────────────────────────────────────────
         public async Task<PagedResult<UserListDto>> GetPagedAsync(
-            Guid companyId,
-            int page,
-            int pageSize,
-            UserRole? role = null,
-            bool? isActive = null,
-            CancellationToken ct = default)
+     Guid companyId,
+     int page,
+     int pageSize,
+     UserRole? role = null,
+     bool? isActive = null,
+     string? search = null,
+     CancellationToken ct = default)
         {
+            var now = DateTime.UtcNow;
+
             var query = _dbSet
                 .AsNoTracking()
                 .Where(u => u.CompanyId == companyId);
@@ -48,21 +54,32 @@ namespace RealEstate.Infrastructure.Repositories
             if (isActive.HasValue)
                 query = query.Where(u => u.IsActive == isActive.Value);
 
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim();
+
+                query = query.Where(u =>
+                    u.FullName.Contains(search) ||
+                    u.Email.Contains(search) ||
+                    u.Phone.Contains(search));
+            }
+
             var totalCount = await query.CountAsync(ct);
 
             if (totalCount == 0)
                 return PagedResult<UserListDto>.Empty(page, pageSize);
 
             var items = await query
-                .OrderBy(u => u.FullName)
+                .OrderByDescending(u => u.IsActive)
+                .ThenBy(u => u.FullName)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .Select(ToListDto)
+                .Select(ToListDto(now))
                 .ToListAsync(ct);
 
-            return PagedResult<UserListDto>.Create(items, totalCount, page, pageSize);
+            return PagedResult<UserListDto>.Create(
+                items, totalCount, page, pageSize);
         }
-
         // ── Detail ────────────────────────────────────────
         public async Task<UserDetailDto?> GetDetailByIdAsync(
             Guid id,

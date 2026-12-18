@@ -1,7 +1,9 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using RealEstate.Application.Features.Companies;
 using RealEstate.Application.Features.Companies.Commands.UpdateCompany;
 using RealEstate.Application.Features.Companies.Commands.UpdateSubscription;
 using RealEstate.Application.Features.Companies.Queries.GetCompany;
@@ -19,23 +21,6 @@ namespace RealEstate.API.Controllers
 
         public CompanyController(IMediator mediator) => _mediator = mediator;
 
-        [HttpGet]
-        public async Task<IActionResult> Get(CancellationToken ct = default)
-        {
-            var result = await _mediator.Send(new GetCompanyQuery(), ct);
-            return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        [HttpPut]
-        [Authorize(Policy = Policies.AdminAndUp)]
-        public async Task<IActionResult> Update(
-            [FromBody] UpdateCompanyCommand cmd,
-            CancellationToken ct = default)
-        {
-            var result = await _mediator.Send(cmd, ct);
-            return result.Success ? Ok(result) : BadRequest(result);
-        }
-
         [HttpPatch("subscription")]
         [Authorize(Policy = Policies.AdminAndUp)]
         public async Task<IActionResult> UpdateSubscription(
@@ -45,5 +30,13 @@ namespace RealEstate.API.Controllers
             var result = await _mediator.Send(cmd, ct);
             return result.Success ? Ok(result) : BadRequest(result);
         }
+        [HttpGet, Authorize(Policy = Policies.AdminAndUp)]
+        public async Task<IActionResult> Get(CancellationToken ct = default)
+        { var r = await _mediator.Send(new GetMyCompanyQuery(), ct); return r.Success ? Ok(r) : BadRequest(r); }
+
+        [HttpPut, Authorize(Roles = Roles.Owner)]
+        public async Task<IActionResult> Update([FromBody] UpdateCompanyCommand cmd, CancellationToken ct = default)
+        { var r = await _mediator.Send(cmd, ct); return r.Success ? Ok(r) : BadRequest(r); }
+
     }
 }

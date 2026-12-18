@@ -57,7 +57,8 @@ public class StartupChecksTests
 
         Check(Config(
             ("Jwt:Key", GoodKey), ("ConnectionStrings:DefaultConnection", Db),
-            ("Twilio:AuthToken", "a-real-token"), ("Cors:AllowedOrigins:0", "https://app.example.com")),
+            ("Twilio:AuthToken", "a-real-token"), ("Cors:AllowedOrigins:0", "https://app.example.com"),
+              ("Frontend:BaseUrl", "https://app.example.com")),
             "Production");
     }
 }

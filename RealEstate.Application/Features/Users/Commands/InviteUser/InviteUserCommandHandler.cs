@@ -8,66 +8,40 @@ using RealEstate.Shared.Common.Exceptions;
 
 namespace RealEstate.Application.Features.Users.Commands.InviteUser
 {
-    public sealed class InviteUserCommandHandler
-        : IRequestHandler<InviteUserCommand, ApiResponse<Guid>>
+    public sealed class InviteUserCommandHandler(
+     IUserRepository users, IUnitOfWork uow, ITenantService tenant, InvitationDelivery delivery)
+     : IRequestHandler<InviteUserCommand, ApiResponse<InviteResultDto>>
     {
-        private readonly IUserRepository _users;
-        private readonly IUnitOfWork _uow;
-        private readonly IWhatsAppService _whatsApp;
-
-        public InviteUserCommandHandler(
-            IUserRepository users,
-            IUnitOfWork uow,
-            IWhatsAppService whatsApp)
+        public async Task<ApiResponse<InviteResultDto>> Handle(InviteUserCommand cmd, CancellationToken ct)
         {
-            _users = users;
-            _uow = uow;
-            _whatsApp = whatsApp;
-        }
+            if (!UserHierarchy.CanManage(tenant.Role, cmd.Role))
+                throw new ForbiddenException("لا تملك صلاحية دعوة مستخدم بهذا الدور");
 
-        public async Task<ApiResponse<Guid>> Handle(
-            InviteUserCommand cmd,
-            CancellationToken ct)
-        {
-            // ── Email must be unique globally ─────────────
-            var emailExists = await _users.EmailExistsAsync(cmd.Email, ct);
-
-            if (emailExists)
-                throw new ConflictException("البريد الإلكتروني مستخدم بالفعل");
-
-            var token = Guid.NewGuid().ToString("N"); // clean token no dashes
+            var email = cmd.Email.Trim();
+            // login finds accounts by email alone, so an email can exist once across all companies
+            if (await users.AnyAsync(u => u.Email == email, ct))
+                throw new ConflictException("هذا البريد الإلكتروني مسجل بالفعل");
 
             var user = new User
             {
-                FullName = cmd.FullName,
-                Email = cmd.Email,
-                Phone = cmd.Phone,
+                Id = Guid.NewGuid(),
+                FullName = cmd.FullName.Trim(),
+                Email = email,
+                Phone = cmd.Phone.Trim(),
                 Role = cmd.Role,
                 CompanyId = cmd.CompanyId,
-                IsActive = false,            // active after accepting
-                IsInvitationAccepted = false,
-                InvitationToken = token,
-                InvitationExpiry = DateTime.UtcNow.AddHours(48),
-                PasswordHash = string.Empty      // set on AcceptInvitation
+                PasswordHash = string.Empty,
+                IsActive = true,
+                IsInvitationAccepted = false
             };
+            delivery.Issue(user);
 
-            _users.Add(user);
-            await _uow.SaveChangesAsync(ct);
+            users.Add(user);
+            await uow.SaveChangesAsync(ct);
 
-            // ── Send invitation via WhatsApp ───────────────
-            await _whatsApp.SendAsync(
-                cmd.Phone,
-                $"""
-                مرحباً {cmd.FullName} 👋
-
-                تمت دعوتك للانضمام إلى النظام العقاري.
-                رمز الدعوة: {token}
-                صالح لمدة 48 ساعة.
-
-                يرجى تفعيل حسابك وتعيين كلمة المرور.
-                """);
-
-            return ApiResponse<Guid>.Ok(user.Id, "تم إرسال الدعوة بنجاح");
+            var result = await delivery.DeliverAsync(user);
+            return ApiResponse<InviteResultDto>.Ok(result,
+                result.DeliveredByWhatsApp ? "تم إرسال الدعوة عبر واتساب" : "تم إنشاء الدعوة");
         }
     }
 }

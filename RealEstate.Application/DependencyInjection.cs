@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using RealEstate.Application.Common.Behaviors;
 using RealEstate.Application.Common.Services;
+using RealEstate.Application.Features.Users;
 using System.Reflection;
 
 namespace RealEstate.Application
@@ -37,6 +38,8 @@ namespace RealEstate.Application
                     typeof(ValidationBehavior<,>));
             });
             services.AddScoped<PropertyReferenceChecker>();
+
+            services.AddScoped<InvitationDelivery>();
 
             // ── FluentValidation ──────────────────────────
             services.AddValidatorsFromAssembly(assembly);

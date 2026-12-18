@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
 using RealEstate.Application.Interfaces;
 using RealEstate.Domain.Interfaces;
 using RealEstate.Shared.Common;
@@ -6,38 +7,19 @@ using RealEstate.Shared.Common.Exceptions;
 
 namespace RealEstate.Application.Features.Companies.Commands.UpdateCompany
 {
-    public sealed class UpdateCompanyCommandHandler
-        : IRequestHandler<UpdateCompanyCommand, ApiResponse<bool>>
+    public sealed class UpdateCompanyCommandHandler(ICompanyRepository companies, IUnitOfWork uow)
+      : IRequestHandler<UpdateCompanyCommand, ApiResponse<bool>>
     {
-        private readonly ICompanyRepository _companies;
-        private readonly IUnitOfWork _uow;
-
-        public UpdateCompanyCommandHandler(
-            ICompanyRepository companies,
-            IUnitOfWork uow)
+        public async Task<ApiResponse<bool>> Handle(UpdateCompanyCommand cmd, CancellationToken ct)
         {
-            _companies = companies;
-            _uow = uow;
-        }
+            var company = await companies.Query().FirstOrDefaultAsync(c => c.Id == cmd.CompanyId, ct)
+                ?? throw new NotFoundException("الشركة", cmd.CompanyId);
 
-        public async Task<ApiResponse<bool>> Handle(
-            UpdateCompanyCommand cmd,
-            CancellationToken ct)
-        {
-            var company = await _companies.GetByIdForCommandAsync(
-                cmd.CompanyId, ct);
+            company.Name = cmd.Name.Trim();
+            company.Phone = cmd.Phone.Trim();
 
-            if (company is null)
-                throw new NotFoundException("الشركة", cmd.CompanyId);
-
-            company.Name = cmd.Name;
-            company.Logo = cmd.Logo;
-            company.Address = cmd.Address;
-            company.Phone = cmd.Phone;
-
-            await _uow.SaveChangesAsync(ct);
-
-            return ApiResponse<bool>.Ok(true, "تم تحديث بيانات الشركة بنجاح");
+            await uow.SaveChangesAsync(ct);
+            return ApiResponse<bool>.Ok(true, "تم تحديث بيانات الشركة");
         }
     }
 }

@@ -14,31 +14,51 @@ namespace RealEstate.Infrastructure.Services
     {
         private readonly TwilioSettings _settings;
         private readonly ILogger<WhatsAppService> _logger;
-
+        public bool IsConfigured =>
+                    !string.IsNullOrWhiteSpace(_settings.AccountSid) && _settings.AccountSid.StartsWith("AC") &&
+                    !string.IsNullOrWhiteSpace(_settings.AuthToken);
         public WhatsAppService(
             IOptions<TwilioSettings> settings,
             ILogger<WhatsAppService> logger)
         {
             _settings = settings.Value;
             _logger = logger;
-            TwilioClient.Init(_settings.AccountSid, _settings.AuthToken);
+            if (IsConfigured)
+            {
+                TwilioClient.Init(
+                    _settings.AccountSid,
+                    _settings.AuthToken);
+            }
         }
 
         public async Task SendAsync(string phone, string message)
         {
+            if (!IsConfigured)
+            {
+                _logger.LogWarning(
+                    "WhatsApp is not configured. Message to {Phone} was not sent.",
+                    phone);
+
+                return;
+            }
+
             try
             {
                 var to = FormatPhone(phone);
+
                 await MessageResource.CreateAsync(
                     from: new Twilio.Types.PhoneNumber(_settings.WhatsAppFrom),
                     to: new Twilio.Types.PhoneNumber($"whatsapp:{to}"),
                     body: message
                 );
-                _logger.LogInformation("WhatsApp sent to {Phone}", phone);
+
+                _logger.LogInformation(
+                    "WhatsApp sent to {Phone}", phone);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to send WhatsApp to {Phone}", phone);
+                _logger.LogError(
+                    ex, "Failed to send WhatsApp to {Phone}", phone);
             }
         }
 

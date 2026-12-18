@@ -16,6 +16,7 @@ namespace RealEstate.Application.Interfaces
             int pageSize,
             UserRole? role = null,
             bool? isActive = null,
+            string? search = null,
             CancellationToken ct = default);
 
         Task<UserDetailDto?> GetDetailByIdAsync(

@@ -107,6 +107,8 @@ namespace RealEstate.Infrastructure
             services.AddScoped<IAuditLogger, AuditLogger>();
             services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
+            services.AddSingleton<IFrontendLinks, FrontendLinks>();
+
             // ── Rate Limiting ─────────────────────────────
             services.AddRateLimiting(configuration);
 
